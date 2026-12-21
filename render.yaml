@@ -17,4 +17,6 @@ services:
       - key: GITHUB_BACKUP_PATH
         value: backup-latest.json
       - key: GITHUB_BACKUP_BRANCH
-        value: main
+        value: backup
+      - key: COUNTER_PIN
+        sync: false
