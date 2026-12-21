@@ -348,6 +348,9 @@
               <span>Bill Total</span>
               <span>${formatCurrency(s.total)}</span>
             </div>
+            <button class="btn btn-sm btn-block" style="margin-top:0.45rem;" data-action="reopen-bill" data-table="${s.table}" data-seat="${escapeHtml(s.seat)}" data-billed-at="${escapeHtml(s.billedAt)}">
+              ↩ Reopen Bill
+            </button>
           </article>
         `;
       })
@@ -680,6 +683,17 @@
         }
         await api(`/api/tables/${table}/bill-clear`, { method: 'POST', body: JSON.stringify({ seat: seat || '' }) });
         toast(`${label} billed & cleared!`, 'success');
+      } else if (action === 'reopen-bill') {
+        const label = displayTableLabel(Number(table), seat || '');
+        if (!confirm(`Reopen this cleared bill for ${label}? It will move back to Active Tables as unbilled.`)) {
+          btn.disabled = false;
+          return;
+        }
+        await api(`/api/tables/${table}/reopen-bill`, {
+          method: 'POST',
+          body: JSON.stringify({ seat: seat || '', billedAt: btn.dataset.billedAt || '' })
+        });
+        toast(`${label} bill reopened! Moved back to Active Tables.`, 'success');
       }
       await loadAll();
     } catch (err) {
@@ -734,6 +748,10 @@
       },
       bill_revoked: (b) => {
         toast(`↩ Bill request revoked — ${displayTableLabel(b.table, b.seat)}.`, 'warning', 4500);
+        loadAll();
+      },
+      bill_reopened: (b) => {
+        toast(`↩ Cleared bill reopened — ${displayTableLabel(b.table, b.seat)}.`, 'info', 4000);
         loadAll();
       },
       table_cleared: () => loadAll(),

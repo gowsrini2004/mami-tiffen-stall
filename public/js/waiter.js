@@ -12,6 +12,7 @@
   let localSplitSeats = {}; // { [tableNum]: ['A', 'B'] }
 
   let view = 'tables'; // 'tables' | 'order'
+  let mainSubtab = 'tables'; // 'tables' | 'off'
   let currentTable = 1;
   let currentSeat = ''; // '' or 'A', 'B', ...
   let selectedCategory = 'All';
@@ -28,8 +29,12 @@
     counterLink: document.getElementById('counter-link'),
     screenTables: document.getElementById('screen-tables'),
     screenTableOrder: document.getElementById('screen-table-order'),
+    mainTabTables: document.getElementById('main-tab-tables'),
+    mainTabOff: document.getElementById('main-tab-off'),
+    offCount: document.getElementById('off-count'),
     refreshBtn: document.getElementById('refresh-btn'),
     tablesGrid: document.getElementById('tables-grid'),
+    offItemsPanel: document.getElementById('off-items-panel'),
     seatSwitcher: document.getElementById('seat-switcher'),
     tableKotCard: document.getElementById('table-kot-card'),
     menuSearch: document.getElementById('menu-search'),
@@ -140,6 +145,40 @@
   }
 
   // --- Screen 1: Tables Grid ---
+  function renderOffItems() {
+    const offItems = menuItems.filter((m) => !m.available);
+    els.offCount.textContent = offItems.length;
+
+    if (offItems.length === 0) {
+      els.offItemsPanel.innerHTML = `
+        <div class="empty-state">
+          <strong>All items are currently ON / Available!</strong><br/>
+          When the admin turns any dish OFF, it will appear here immediately.
+        </div>
+      `;
+      return;
+    }
+
+    els.offItemsPanel.innerHTML = `
+      <div class="swiggy-list">
+        ${offItems
+          .map(
+            (item) => `
+              <div class="swiggy-item unavailable" style="opacity:0.9;">
+                <div class="swiggy-item-left">
+                  <div class="swiggy-name">${escapeHtml(item.name)}</div>
+                  <div class="swiggy-tamil tamil">${escapeHtml(item.nameTa)}</div>
+                  <div class="muted" style="font-size:0.78rem;margin-top:0.2rem;">${escapeHtml(item.category)} · ${formatCurrency(item.price)}</div>
+                </div>
+                <span class="badge badge-off">OFF</span>
+              </div>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
   function renderTablesGrid() {
     let html = '';
     for (let t = 1; t <= tableCount; t++) {
@@ -252,8 +291,11 @@
     if (st.confirmedCount > 0) {
       if (st.billReq) {
         billBtnHtml = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-top:0.65rem;padding:0.55rem 0.75rem;border-radius:10px;background:var(--purple-bg);border:1px solid var(--purple-border);flex-wrap:wrap;">
-            <span style="color:var(--purple);font-weight:800;font-size:0.84rem;">🧾 Bill Requested (${formatTime(st.billReq.requestedAt)})</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-top:0.65rem;padding:0.6rem 0.75rem;border-radius:10px;background:var(--purple-bg);border:1px solid var(--purple-border);flex-wrap:wrap;">
+            <div>
+              <div style="color:var(--purple);font-weight:800;font-size:0.84rem;">🧾 Bill Requested (${formatTime(st.billReq.requestedAt)})</div>
+              <div style="font-size:0.74rem;color:#5b21b6;">Locked — tap <strong>Revoke Bill</strong> to add a new KOT.</div>
+            </div>
             <button class="btn btn-danger btn-sm" id="revoke-bill-btn">↩ Revoke Bill</button>
           </div>
         `;
@@ -333,6 +375,7 @@
       grouped.get(item.category).push(item);
     }
 
+    const billLocked = Boolean(getSeatStats(currentTable, currentSeat).billReq);
     let html = '';
     for (const category of getOrderedCategories().filter((c) => grouped.has(c))) {
       const items = grouped.get(category);
@@ -346,6 +389,7 @@
       for (const item of items) {
         const qty = cart.get(item.id) || 0;
         const isOff = !item.available;
+        const disabled = isOff || billLocked;
         html += `
           <div class="swiggy-item ${isOff ? 'unavailable' : ''}">
             <div class="swiggy-item-left">
@@ -357,13 +401,13 @@
               </div>
             </div>
             ${
-              qty > 0
+              qty > 0 && !billLocked
                 ? `<div class="stepper">
                      <button data-action="dec" data-id="${escapeHtml(item.id)}">−</button>
                      <span>${qty}</span>
                      <button data-action="inc" data-id="${escapeHtml(item.id)}" ${isOff ? 'disabled' : ''}>+</button>
                    </div>`
-                : `<button class="add-btn" data-action="add" data-id="${escapeHtml(item.id)}" ${isOff ? 'disabled' : ''}>${isOff ? 'OFF' : 'ADD'}</button>`
+                : `<button class="add-btn" data-action="add" data-id="${escapeHtml(item.id)}" ${disabled ? 'disabled' : ''}>${isOff ? 'OFF' : billLocked ? 'LOCKED' : 'ADD'}</button>`
             }
           </div>
         `;
@@ -390,8 +434,10 @@
   }
 
   function renderCartBar() {
+    const billLocked = Boolean(getSeatStats(currentTable, currentSeat).billReq);
+    if (billLocked && cart.size > 0) cart.clear();
     const { count, total } = getCartSummary();
-    const show = view === 'order' && count > 0;
+    const show = view === 'order' && count > 0 && !billLocked;
     els.cartBar.classList.toggle('hidden', !show);
     if (count > 0) {
       els.cartCount.textContent = count;
@@ -473,6 +519,7 @@
   function renderAll() {
     updateHeader();
     renderTablesGrid();
+    renderOffItems();
     renderSeatSwitcher();
     renderTableKotCard();
     renderCategoryTabs();
@@ -481,6 +528,9 @@
   }
 
   function updateQty(itemId, delta) {
+    if (getSeatStats(currentTable, currentSeat).billReq) {
+      return toast('Bill is requested. Tap Revoke Bill first to add a new KOT.', 'warning', 3500);
+    }
     const next = (cart.get(itemId) || 0) + delta;
     if (delta > 0) {
       const m = menuItems.find((x) => x.id === itemId);
@@ -544,6 +594,23 @@
   // --- Events ---
   els.backBtn.addEventListener('click', backToTables);
   els.refreshBtn.addEventListener('click', () => loadOrdersAndBills().catch((e) => toast(e.message, 'error')));
+
+  els.mainTabTables.addEventListener('click', () => {
+    mainSubtab = 'tables';
+    els.mainTabTables.classList.add('active');
+    els.mainTabOff.classList.remove('active');
+    els.tablesGrid.classList.remove('hidden');
+    els.offItemsPanel.classList.add('hidden');
+  });
+
+  els.mainTabOff.addEventListener('click', () => {
+    mainSubtab = 'off';
+    els.mainTabOff.classList.add('active');
+    els.mainTabTables.classList.remove('active');
+    els.tablesGrid.classList.add('hidden');
+    els.offItemsPanel.classList.remove('hidden');
+    renderOffItems();
+  });
 
   els.removeSeatBtn.addEventListener('click', () => {
     if (!currentSeat) return;
@@ -760,8 +827,9 @@
       order_accepted: () => loadOrdersAndBills(),
       order_served: () => loadOrdersAndBills(),
       order_cancelled: () => loadOrdersAndBills(),
-      bill_requested: () => loadOrdersAndBills(),
+      bill_requested: () => { cart.clear(); loadOrdersAndBills(); },
       bill_revoked: () => loadOrdersAndBills(),
+      bill_reopened: () => loadOrdersAndBills(),
       table_cleared: (c) => {
         if (c && c.seat) {
           localSplitSeats[c.table] = (localSplitSeats[c.table] || []).filter((s) => s !== c.seat);

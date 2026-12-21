@@ -723,7 +723,7 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, db.billRequests);
   }
 
-  const tableActionMatch = pathname.match(/^\/api\/tables\/(\d+)\/(request-bill|revoke-bill|bill-clear)$/);
+  const tableActionMatch = pathname.match(/^\/api\/tables\/(\d+)\/(request-bill|revoke-bill|bill-clear|reopen-bill)$/);
   if (method === 'POST' && tableActionMatch) {
     const table = Number(tableActionMatch[1]);
     const action = tableActionMatch[2];
@@ -789,6 +789,31 @@ async function handleApi(req, res, url) {
       broadcast('table_cleared', { table, seat, seatKey, clearedCount, clearedAt: now });
       return sendJson(res, 200, { table, seat, seatKey, clearedCount, ok: true });
     }
+
+    if (action === 'reopen-bill') {
+      const targetBilledAt = String(body.billedAt || '').trim();
+      const now = new Date().toISOString();
+      let reopenedCount = 0;
+
+      for (const order of db.orders) {
+        if (matchesSeat(order) && order.status === 'billed') {
+          if (!targetBilledAt || order.billedAt === targetBilledAt || order.updatedAt === targetBilledAt) {
+            order.status = 'served';
+            order.billedAt = null;
+            order.updatedAt = now;
+            reopenedCount++;
+          }
+        }
+      }
+
+      if (reopenedCount === 0) {
+        return sendError(res, 404, 'No cleared bill found to reopen.');
+      }
+
+      saveDb();
+      broadcast('bill_reopened', { table, seat, seatKey, reopenedCount, reopenedAt: now });
+      return sendJson(res, 200, { table, seat, seatKey, reopenedCount, ok: true });
+    }
   }
 
   // --- Orders Endpoints ---
@@ -823,10 +848,19 @@ async function handleApi(req, res, url) {
     if (built.error) return sendError(res, 400, built.error);
 
     const now = new Date().toISOString();
-    const orderNum = db.settings.nextOrderNumber++;
     const source = body.source === 'waiter' ? 'waiter' : 'customer';
     const seat = normalizeSeat(body.seat);
     const seatKey = makeSeatKey(table, seat);
+
+    if (db.billRequests[seatKey]) {
+      return sendError(
+        res,
+        409,
+        `Bill is already requested for ${seat ? `Table ${table} · ${seat}` : `Table ${table}`}. Revoke the bill request first to add a new KOT.`
+      );
+    }
+
+    const orderNum = db.settings.nextOrderNumber++;
     const waiterName = source === 'waiter' ? String(body.waiterName || '').trim().slice(0, 40) : '';
     const autoAccept = source === 'waiter' && body.autoAccept === true;
 
