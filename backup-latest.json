@@ -1,0 +1,15 @@
+{
+  "backedUpAt": "2026-12-21T20:16:00.863Z",
+  "version": 1,
+  "settings": {
+    "restaurantName": "Mami Tiffen Stall",
+    "tableCount": 10,
+    "nextOrderNumber": 1,
+    "nextKotNumber": 1,
+    "categoryOrder": [],
+    "pinEnabled": true
+  },
+  "menu": [],
+  "orders": [],
+  "billRequests": {}
+}
