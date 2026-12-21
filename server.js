@@ -189,6 +189,19 @@ function readJsonBody(req, maxBytes = 6 * 1024 * 1024) {
   });
 }
 
+function normalizeSeat(seat) {
+  return String(seat || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 6);
+}
+
+function makeSeatKey(table, seat = '') {
+  const s = normalizeSeat(seat);
+  return s ? `${table}-${s}` : String(table);
+}
+
 function formatKotNumber(num) {
   return 'KOT-' + String(num).padStart(3, '0');
 }
@@ -710,7 +723,7 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, db.billRequests);
   }
 
-  const tableActionMatch = pathname.match(/^\/api\/tables\/(\d+)\/(request-bill|bill-clear)$/);
+  const tableActionMatch = pathname.match(/^\/api\/tables\/(\d+)\/(request-bill|revoke-bill|bill-clear)$/);
   if (method === 'POST' && tableActionMatch) {
     const table = Number(tableActionMatch[1]);
     const action = tableActionMatch[2];
@@ -718,47 +731,63 @@ async function handleApi(req, res, url) {
       return sendError(res, 400, 'Valid table number is required.');
     }
 
+    const body = await readJsonBody(req);
+    const seat = normalizeSeat(body.seat);
+    const seatKey = makeSeatKey(table, seat);
+    const matchesSeat = (o) => o.table === table && normalizeSeat(o.seat) === seat;
+
     if (action === 'request-bill') {
       const running = db.orders.filter(
-        (o) => o.table === table && (o.status === 'accepted' || o.status === 'served')
+        (o) => matchesSeat(o) && (o.status === 'accepted' || o.status === 'served')
       );
       if (running.length === 0) {
-        return sendError(res, 400, 'No confirmed orders yet for this table.');
+        return sendError(res, 400, 'No KOT orders yet for this table/seat.');
       }
       const total = Number(running.reduce((s, o) => s + (Number(o.total) || 0), 0).toFixed(2));
       const reqInfo = {
         table,
+        seat,
+        seatKey,
         total,
         orderCount: running.length,
         requestedAt: new Date().toISOString()
       };
-      db.billRequests[String(table)] = reqInfo;
+      db.billRequests[seatKey] = reqInfo;
       saveDb();
       broadcast('bill_requested', reqInfo);
       return sendJson(res, 200, reqInfo);
     }
 
+    if (action === 'revoke-bill') {
+      if (!db.billRequests[seatKey]) {
+        return sendJson(res, 200, { ok: true, table, seat, seatKey, revoked: false });
+      }
+      delete db.billRequests[seatKey];
+      saveDb();
+      broadcast('bill_revoked', { table, seat, seatKey, revokedAt: new Date().toISOString() });
+      return sendJson(res, 200, { ok: true, table, seat, seatKey, revoked: true });
+    }
+
     if (action === 'bill-clear') {
-      const body = await readJsonBody(req);
-      const pending = db.orders.filter((o) => o.table === table && o.status === 'pending');
+      const pending = db.orders.filter((o) => matchesSeat(o) && o.status === 'pending');
       if (pending.length > 0 && !body.force) {
-        return sendError(res, 409, `Table ${table} still has ${pending.length} pending order(s). Accept or cancel them first.`);
+        return sendError(res, 409, `Still has ${pending.length} pending order(s). Accept or cancel them first.`);
       }
 
       const now = new Date().toISOString();
       let clearedCount = 0;
       for (const order of db.orders) {
-        if (order.table === table && (order.status === 'accepted' || order.status === 'served')) {
+        if (matchesSeat(order) && (order.status === 'accepted' || order.status === 'served')) {
           order.status = 'billed';
           order.billedAt = now;
           order.updatedAt = now;
           clearedCount++;
         }
       }
-      delete db.billRequests[String(table)];
+      delete db.billRequests[seatKey];
       saveDb();
-      broadcast('table_cleared', { table, clearedCount, clearedAt: now });
-      return sendJson(res, 200, { table, clearedCount, ok: true });
+      broadcast('table_cleared', { table, seat, seatKey, clearedCount, clearedAt: now });
+      return sendJson(res, 200, { table, seat, seatKey, clearedCount, ok: true });
     }
   }
 
@@ -796,6 +825,8 @@ async function handleApi(req, res, url) {
     const now = new Date().toISOString();
     const orderNum = db.settings.nextOrderNumber++;
     const source = body.source === 'waiter' ? 'waiter' : 'customer';
+    const seat = normalizeSeat(body.seat);
+    const seatKey = makeSeatKey(table, seat);
     const waiterName = source === 'waiter' ? String(body.waiterName || '').trim().slice(0, 40) : '';
     const autoAccept = source === 'waiter' && body.autoAccept === true;
 
@@ -803,6 +834,8 @@ async function handleApi(req, res, url) {
       id: 'ord-' + crypto.randomBytes(5).toString('hex'),
       orderCode: formatOrderCode(orderNum),
       table,
+      seat,
+      seatKey,
       status: autoAccept ? 'accepted' : 'pending',
       kotNumber: autoAccept ? formatKotNumber(db.settings.nextKotNumber++) : null,
       source,

@@ -195,21 +195,40 @@
     }, 10000);
   }
 
+  function normSeat(seat) {
+    return String(seat || '').trim().toUpperCase();
+  }
+
+  function makeSeatKey(table, seat = '') {
+    const s = normSeat(seat);
+    return s ? `${table}-${s}` : String(table);
+  }
+
+  function displayTableLabel(table, seat = '') {
+    const s = normSeat(seat);
+    return s ? `Table ${table} · ${s}` : `Table ${table}`;
+  }
+
   function groupOrdersByTable() {
     const map = new Map();
     for (const order of orders) {
       if (!['pending', 'accepted', 'served'].includes(order.status)) continue;
-      if (!map.has(order.table)) {
-        map.set(order.table, {
+      const seat = normSeat(order.seat);
+      const key = makeSeatKey(order.table, seat);
+      if (!map.has(key)) {
+        map.set(key, {
           table: order.table,
+          seat,
+          seatKey: key,
+          label: displayTableLabel(order.table, seat),
           orders: [],
-          billRequest: billRequests[String(order.table)] || null
+          billRequest: billRequests[key] || null
         });
       }
-      map.get(order.table).orders.push(order);
+      map.get(key).orders.push(order);
     }
 
-    // Sort orders oldest->newest inside each table so KOT-001, KOT-002 appear in order
+    // Sort orders oldest->newest inside each table/seat so KOT-001, KOT-002 appear in order
     const groups = [...map.values()].map((g) => {
       g.orders.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
       g.pendingCount = g.orders.filter((o) => o.status === 'pending').length;
@@ -238,19 +257,23 @@
       return g;
     });
 
-    groups.sort((a, b) => a.priority - b.priority || a.table - b.table);
+    groups.sort((a, b) => a.priority - b.priority || a.table - b.table || a.seat.localeCompare(b.seat));
     return groups;
   }
 
   function groupClearedBills() {
-    // Group billed orders by table + billedAt so repeat visits at the same table show as separate bills
+    // Group billed orders by seatKey + billedAt so split seats & repeat visits show as separate bills
     const map = new Map();
     for (const o of orders) {
       if (o.status !== 'billed') continue;
-      const key = `${o.table}__${o.billedAt || o.updatedAt}`;
+      const seat = normSeat(o.seat);
+      const seatKey = makeSeatKey(o.table, seat);
+      const key = `${seatKey}__${o.billedAt || o.updatedAt}`;
       if (!map.has(key)) {
         map.set(key, {
           table: o.table,
+          seat,
+          label: displayTableLabel(o.table, seat),
           billedAt: o.billedAt || o.updatedAt,
           orders: []
         });
@@ -313,7 +336,7 @@
           <article class="table-group-card">
             <div class="table-group-head">
               <div>
-                <div class="table-title-big">Table ${s.table}</div>
+                <div class="table-title-big">${escapeHtml(s.label)}</div>
                 <div class="muted" style="font-size:0.78rem;">
                   Cleared ${formatTime(s.billedAt)} · ${escapeHtml(kots)}
                 </div>
@@ -390,7 +413,10 @@
     }
 
     if (billReqTables.length > 0) {
-      const tbls = billReqTables.map((t) => `Table ${t}`).join(', ');
+      const tbls = billReqTables.map((k) => {
+        const req = billRequests[k];
+        return req ? displayTableLabel(req.table, req.seat) : `Table ${k}`;
+      }).join(', ');
       els.billAlertText.textContent = `🧾 BILL REQUESTED — ${tbls}! Prepare bill & clear table.`;
       els.billAlertBanner.classList.remove('hidden');
     } else {
@@ -527,8 +553,8 @@
         const clearDisabled = g.confirmedTotal === 0 || g.pendingCount > 0;
         const clearBtn =
           g.confirmedTotal > 0
-            ? `<button class="btn btn-purple btn-block" data-action="clear-table" data-table="${g.table}" ${clearDisabled ? 'disabled title="Accept or cancel pending order first"' : ''}>
-                 ✅ Mark Billed &amp; Clear Table ${g.table}
+            ? `<button class="btn btn-purple btn-block" data-action="clear-table" data-table="${g.table}" data-seat="${escapeHtml(g.seat)}" ${clearDisabled ? 'disabled title="Accept or cancel pending order first"' : ''}>
+                 ✅ Mark Billed &amp; Clear ${escapeHtml(g.label)}
                </button>`
             : '';
 
@@ -536,8 +562,8 @@
           <article class="table-group-card ${stateClass}">
             <div class="table-group-head">
               <div>
-                <div class="table-title-big">Table ${g.table}</div>
-                <div class="muted" style="font-size:0.78rem;">${g.orders.length} order round(s) · Total ${formatCurrency(g.grandTotal)}</div>
+                <div class="table-title-big">${escapeHtml(g.label)}</div>
+                <div class="muted" style="font-size:0.78rem;">${g.orders.length} KOT${g.orders.length > 1 ? 's' : ''} · Total ${formatCurrency(g.grandTotal)}</div>
               </div>
               ${statusBadge}
             </div>
@@ -629,13 +655,13 @@
   els.tablesContainer.addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
-    const { action, id, table } = btn.dataset;
+    const { action, id, table, seat } = btn.dataset;
 
     btn.disabled = true;
     try {
       if (action === 'accept') {
         const res = await api(`/api/orders/${encodeURIComponent(id)}/accept`, { method: 'POST' });
-        toast(`${res.kotNumber} accepted for Table ${res.table} (locked)!`, 'success');
+        toast(`${res.kotNumber} accepted for ${displayTableLabel(res.table, res.seat)} (locked)!`, 'success');
       } else if (action === 'serve') {
         const res = await api(`/api/orders/${encodeURIComponent(id)}/serve`, { method: 'POST' });
         toast(`${res.kotNumber} marked Served (still visible until billed).`, 'success');
@@ -647,12 +673,13 @@
         await api(`/api/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
         toast('Pending order cancelled.', 'warning');
       } else if (action === 'clear-table') {
-        if (!confirm(`Confirm Table ${table} is billed on your billing machine and clear it for the next guests?`)) {
+        const label = displayTableLabel(Number(table), seat || '');
+        if (!confirm(`Confirm ${label} is billed on your billing machine and clear it for the next guests?`)) {
           btn.disabled = false;
           return;
         }
-        await api(`/api/tables/${table}/bill-clear`, { method: 'POST', body: JSON.stringify({}) });
-        toast(`Table ${table} billed & cleared!`, 'success');
+        await api(`/api/tables/${table}/bill-clear`, { method: 'POST', body: JSON.stringify({ seat: seat || '' }) });
+        toast(`${label} billed & cleared!`, 'success');
       }
       await loadAll();
     } catch (err) {
@@ -683,20 +710,30 @@
       },
       order_created: (o) => {
         playKotSound();
-        toast(`🔔 NEW ORDER — Table ${o.table} (${o.orderCode})!`, 'warning', 5000);
+        toast(`🔔 NEW ORDER — ${displayTableLabel(o.table, o.seat)} (${o.orderCode})!`, 'warning', 5000);
         loadAll();
       },
       order_updated: (o) => {
         playSoftUpdate();
-        toast(`✏️ Table ${o.table} edited ${o.orderCode}.`, 'info', 4000);
+        toast(`✏️ ${displayTableLabel(o.table, o.seat)} edited ${o.orderCode}.`, 'info', 4000);
         loadAll();
       },
-      order_accepted: () => loadAll(),
+      order_accepted: (o) => {
+        if (o && o.source === 'waiter') {
+          playKotSound();
+          toast(`🔔 NEW KOT — ${displayTableLabel(o.table, o.seat)} (${o.kotNumber})!`, 'warning', 5000);
+        }
+        loadAll();
+      },
       order_served: () => loadAll(),
       order_cancelled: () => loadAll(),
       bill_requested: (b) => {
         playBillSound();
-        toast(`🧾 BILL REQUESTED — Table ${b.table} (${formatCurrency(b.total)})!`, 'bill', 6000);
+        toast(`🧾 BILL REQUESTED — ${displayTableLabel(b.table, b.seat)} (${formatCurrency(b.total)})!`, 'bill', 6000);
+        loadAll();
+      },
+      bill_revoked: (b) => {
+        toast(`↩ Bill request revoked — ${displayTableLabel(b.table, b.seat)}.`, 'warning', 4500);
         loadAll();
       },
       table_cleared: () => loadAll(),
