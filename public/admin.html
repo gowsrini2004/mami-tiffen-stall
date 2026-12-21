@@ -42,6 +42,7 @@
             </div>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <a href="/api/menu/export?format=xlsx" class="btn btn-sm btn-success">⬇ Export Menu (Excel)</a>
             <a href="/api/menu/template?format=xlsx" class="btn btn-sm">⬇ Excel Template</a>
             <a href="/api/menu/template?format=csv" class="btn btn-sm">⬇ CSV Template</a>
           </div>
@@ -152,7 +153,7 @@
     <!-- QR CODES TAB -->
     <section id="tab-qr" class="hidden">
       <div class="card" style="margin-bottom:0.9rem;">
-        <h2 class="card-title">Stall &amp; Table QR Settings</h2>
+        <h2 class="card-title">Stall, Security PIN &amp; Table QR Settings</h2>
         <div class="form-grid" style="margin-top:0.6rem;">
           <div class="field">
             <label for="setting-name">Hotel / Stall Name</label>
@@ -161,6 +162,10 @@
           <div class="field">
             <label for="setting-tables">Number of Tables</label>
             <input type="number" id="setting-tables" class="input" min="1" max="100" value="10" />
+          </div>
+          <div class="field">
+            <label for="setting-pin">Counter/Admin PIN (4–6 digits, blank = OFF)</label>
+            <input type="password" id="setting-pin" inputmode="numeric" maxlength="6" class="input" placeholder="Leave unchanged" autocomplete="off" />
           </div>
           <div class="field" style="grid-column: span 2;">
             <label for="qr-base-url">Base URL in QR Codes (use Wi-Fi IP for phone scanning)</label>
@@ -174,6 +179,28 @@
           <button class="btn" id="use-lan-url-btn">Use Wi-Fi LAN IP</button>
         </div>
         <div class="muted" style="font-size:0.78rem;margin-top:0.45rem;" id="lan-hint"></div>
+      </div>
+
+      <!-- Full Automatic Backup & Restore -->
+      <div class="card" style="margin-bottom:0.9rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title" style="margin:0;">💾 Automatic Full Backup (Every 30 mins)</h2>
+            <div class="muted" style="font-size:0.8rem;">
+              Saves <strong>all data</strong> (menu, ON/OFF states, category order, settings, active &amp; cleared orders) to <code>data/backup-latest.json</code> and automatically replaces the old backup.
+            </div>
+          </div>
+          <span class="badge badge-neutral" id="backup-status-badge">Checking...</span>
+        </div>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+          <button class="btn btn-sm btn-primary" id="backup-now-btn">💾 Backup Now</button>
+          <button class="btn btn-sm btn-success" id="download-backup-btn">⬇ Download Full Backup (.json)</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ⬆ Restore Backup (.json)
+            <input type="file" id="restore-backup-input" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
       </div>
 
       <div id="qr-grid" class="qr-grid"></div>

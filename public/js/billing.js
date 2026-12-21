@@ -704,18 +704,20 @@
     }
   });
 
-  // Init
+  // Init (PIN-gated)
   syncPrefsUi();
   updateRepeatTimer();
 
-  Promise.all([
-    api('/api/info').then((info) => {
-      if (info.settings && info.settings.restaurantName) {
-        els.restaurantName.textContent = info.settings.restaurantName;
-      }
-    }),
-    loadAll()
-  ]).catch((err) => toast(err.message, 'error'));
+  App.ensurePinGate('Counter & KOT View').then(() => {
+    Promise.all([
+      api('/api/info').then((info) => {
+        if (info.settings && info.settings.restaurantName) {
+          els.restaurantName.textContent = info.settings.restaurantName;
+        }
+      }),
+      loadAll()
+    ]).catch((err) => toast(err.message, 'error'));
+  });
 
   connectEvents(
     {

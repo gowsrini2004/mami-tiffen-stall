@@ -11,6 +11,8 @@ const HOST = '0.0.0.0';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'db.json');
+const BACKUP_PATH = path.join(DATA_DIR, 'backup-latest.json');
+const BACKUP_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -32,7 +34,8 @@ function createEmptyDb() {
       tableCount: 10,
       nextOrderNumber: 1,
       nextKotNumber: 1,
-      categoryOrder: []
+      categoryOrder: [],
+      counterPin: process.env.COUNTER_PIN !== undefined ? String(process.env.COUNTER_PIN).trim() : '1234'
     },
     menu: [],
     orders: [],
@@ -64,6 +67,9 @@ function loadDb() {
   if (!db.settings) db.settings = empty.settings;
   if (!db.settings.restaurantName) db.settings.restaurantName = 'Mami Tiffen Stall';
   if (!Array.isArray(db.settings.categoryOrder)) db.settings.categoryOrder = [];
+  if (db.settings.counterPin === undefined) {
+    db.settings.counterPin = process.env.COUNTER_PIN !== undefined ? String(process.env.COUNTER_PIN).trim() : '1234';
+  }
   if (!Array.isArray(db.menu)) db.menu = [];
   if (!Array.isArray(db.orders)) db.orders = [];
   if (!db.billRequests || typeof db.billRequests !== 'object') db.billRequests = {};
@@ -111,6 +117,80 @@ function saveDb() {
     });
   });
 }
+
+// --- Rolling Full Local Backup (every 30 mins, replaces old backup) ---
+function writeRollingBackup() {
+  try {
+    ensureDb();
+    const snapshot = {
+      backedUpAt: new Date().toISOString(),
+      version: 1,
+      settings: db.settings,
+      menu: db.menu,
+      orders: db.orders,
+      billRequests: db.billRequests
+    };
+    const tmpPath = `${BACKUP_PATH}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(snapshot, null, 2), 'utf8');
+    fs.renameSync(tmpPath, BACKUP_PATH);
+    return {
+      backedUpAt: snapshot.backedUpAt,
+      menuCount: snapshot.menu.length,
+      ordersCount: snapshot.orders.length,
+      sizeBytes: fs.statSync(BACKUP_PATH).size
+    };
+  } catch (err) {
+    console.error('Auto-backup error:', err);
+    return null;
+  }
+}
+
+function getBackupInfo() {
+  if (!fs.existsSync(BACKUP_PATH)) {
+    return { exists: false, backedUpAt: null, menuCount: 0, ordersCount: 0, sizeBytes: 0, intervalMinutes: 30 };
+  }
+  try {
+    const stat = fs.statSync(BACKUP_PATH);
+    const data = JSON.parse(fs.readFileSync(BACKUP_PATH, 'utf8'));
+    return {
+      exists: true,
+      backedUpAt: data.backedUpAt || stat.mtime.toISOString(),
+      menuCount: Array.isArray(data.menu) ? data.menu.length : 0,
+      ordersCount: Array.isArray(data.orders) ? data.orders.length : 0,
+      sizeBytes: stat.size,
+      intervalMinutes: 30
+    };
+  } catch {
+    return { exists: false, backedUpAt: null, menuCount: 0, ordersCount: 0, sizeBytes: 0, intervalMinutes: 30 };
+  }
+}
+
+function publicSettings() {
+  const { counterPin, ...safe } = db.settings || {};
+  return { ...safe, pinEnabled: Boolean(counterPin) };
+}
+
+function isPinValid(req) {
+  const requiredPin = String(db.settings.counterPin || '').trim();
+  if (!requiredPin) return true;
+  const supplied = String(req.headers['x-counter-pin'] || '').trim();
+  return supplied === requiredPin;
+}
+
+function requirePin(req, res) {
+  if (!isPinValid(req)) {
+    sendError(res, 401, 'Invalid or missing Counter PIN.');
+    return false;
+  }
+  return true;
+}
+
+setInterval(() => {
+  if (db && (db.menu.length > 0 || db.orders.length > 0)) {
+    const info = writeRollingBackup();
+    if (info) console.log(`💾 Auto-backup saved (${info.menuCount} menu items, ${info.ordersCount} orders)`);
+  }
+}, BACKUP_INTERVAL_MS).unref();
 
 function getLocalIps() {
   const interfaces = os.networkInterfaces();
@@ -426,6 +506,18 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  // --- PIN verification ---
+  if (method === 'POST' && pathname === '/api/auth/verify') {
+    const body = await readJsonBody(req);
+    const requiredPin = String(db.settings.counterPin || '').trim();
+    if (!requiredPin) return sendJson(res, 200, { ok: true, pinEnabled: false });
+    const pin = String(body.pin || '').trim();
+    if (pin !== requiredPin) {
+      return sendError(res, 401, 'Wrong PIN. Please try again.');
+    }
+    return sendJson(res, 200, { ok: true, pinEnabled: true });
+  }
+
   // --- Server info & settings ---
   if (method === 'GET' && pathname === '/api/info') {
     const ips = getLocalIps();
@@ -435,12 +527,13 @@ async function handleApi(req, res, url) {
       port: PORT,
       ips,
       defaultLanUrl,
-      settings: db.settings,
+      settings: publicSettings(),
       billRequests: db.billRequests
     });
   }
 
   if (method === 'PUT' && pathname === '/api/settings') {
+    if (!requirePin(req, res)) return;
     const body = await readJsonBody(req);
     if (typeof body.restaurantName === 'string' && body.restaurantName.trim()) {
       db.settings.restaurantName = body.restaurantName.trim().slice(0, 80);
@@ -457,13 +550,80 @@ async function handleApi(req, res, url) {
         .map((c) => String(c || '').trim())
         .filter((c, i, arr) => c && arr.indexOf(c) === i);
     }
+    if (body.counterPin !== undefined) {
+      const newPin = String(body.counterPin || '').trim();
+      if (newPin && !/^\d{4,6}$/.test(newPin)) {
+        return sendError(res, 400, 'PIN must be 4 to 6 digits (or leave blank to disable).');
+      }
+      db.settings.counterPin = newPin;
+    }
     saveDb();
-    broadcast('settings_updated', db.settings);
-    return sendJson(res, 200, db.settings);
+    const safe = publicSettings();
+    broadcast('settings_updated', safe);
+    return sendJson(res, 200, safe);
+  }
+
+  // --- Full Rolling Backup & Restore ---
+  if (method === 'GET' && pathname === '/api/backup/info') {
+    if (!requirePin(req, res)) return;
+    return sendJson(res, 200, getBackupInfo());
+  }
+
+  if (method === 'POST' && pathname === '/api/backup/run') {
+    if (!requirePin(req, res)) return;
+    const info = writeRollingBackup();
+    if (!info) return sendError(res, 500, 'Failed to write backup.');
+    return sendJson(res, 200, { exists: true, ...info, intervalMinutes: 30 });
+  }
+
+  if (method === 'GET' && pathname === '/api/backup/download') {
+    if (!requirePin(req, res)) return;
+    const snapshot = {
+      backedUpAt: new Date().toISOString(),
+      version: 1,
+      settings: db.settings,
+      menu: db.menu,
+      orders: db.orders,
+      billRequests: db.billRequests
+    };
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Disposition': `attachment; filename="mami-tiffen-backup-${dateStamp}.json"`,
+      'Cache-Control': 'no-store'
+    });
+    return res.end(JSON.stringify(snapshot, null, 2));
+  }
+
+  if (method === 'POST' && pathname === '/api/backup/restore') {
+    if (!requirePin(req, res)) return;
+    const body = await readJsonBody(req);
+    const data = body.backup || body;
+    if (!data || typeof data !== 'object' || !Array.isArray(data.menu)) {
+      return sendError(res, 400, 'Invalid backup file. Expected full JSON backup.');
+    }
+    const empty = createEmptyDb();
+    const keepPin = db.settings.counterPin;
+    db.settings = { ...empty.settings, ...(data.settings || {}) };
+    if (db.settings.counterPin === undefined) db.settings.counterPin = keepPin;
+    db.menu = data.menu;
+    db.orders = Array.isArray(data.orders) ? data.orders : [];
+    db.billRequests = data.billRequests && typeof data.billRequests === 'object' ? data.billRequests : {};
+    saveDb();
+    writeRollingBackup();
+    broadcast('menu_updated', { action: 'restored', menu: db.menu });
+    broadcast('settings_updated', publicSettings());
+    broadcast('day_flushed', { restoredAt: new Date().toISOString() });
+    return sendJson(res, 200, {
+      ok: true,
+      menuCount: db.menu.length,
+      ordersCount: db.orders.length
+    });
   }
 
   // --- Category Display Order ---
   if (method === 'PUT' && pathname === '/api/categories/order') {
+    if (!requirePin(req, res)) return;
     const body = await readJsonBody(req);
     if (!Array.isArray(body.order)) {
       return sendError(res, 400, 'Category order array is required.');
@@ -472,12 +632,13 @@ async function handleApi(req, res, url) {
       .map((c) => String(c || '').trim())
       .filter((c, i, arr) => c && arr.indexOf(c) === i);
     saveDb();
-    broadcast('settings_updated', db.settings);
+    broadcast('settings_updated', publicSettings());
     return sendJson(res, 200, { categoryOrder: db.settings.categoryOrder });
   }
 
   // --- Flush Day's Orders ---
   if (method === 'POST' && pathname === '/api/day/flush') {
+    if (!requirePin(req, res)) return;
     db.orders = [];
     db.billRequests = {};
     db.settings.nextOrderNumber = 1;
@@ -550,8 +711,45 @@ async function handleApi(req, res, url) {
     return res.end(csv);
   }
 
+  // --- Export Current Menu (Excel / CSV) ---
+  if (method === 'GET' && pathname === '/api/menu/export') {
+    const format = (searchParams.get('format') || 'xlsx').toLowerCase();
+    const rows = db.menu.map((m) => ({
+      category: m.category,
+      name: m.name,
+      nameTa: m.nameTa,
+      price: m.price,
+      available: m.available ? 'ON' : 'OFF'
+    }));
+    const dateStamp = new Date().toISOString().slice(0, 10);
+
+    if (format === 'csv') {
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const csv = '\uFEFF' + XLSX.utils.sheet_to_csv(ws);
+      res.writeHead(200, {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="mami-tiffen-menu-${dateStamp}.csv"`,
+        'Cache-Control': 'no-store'
+      });
+      return res.end(csv);
+    }
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 24 }, { wch: 10 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Menu');
+    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    res.writeHead(200, {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': `attachment; filename="mami-tiffen-menu-${dateStamp}.xlsx"`,
+      'Cache-Control': 'no-store'
+    });
+    return res.end(buf);
+  }
+
   // --- Menu Bulk Import (CSV / Excel) ---
   if (method === 'POST' && pathname === '/api/menu/import') {
+    if (!requirePin(req, res)) return;
     const body = await readJsonBody(req);
     const dataBase64 = String(body.dataBase64 || '').trim();
     const mode = body.mode === 'replace' ? 'replace' : 'merge';
@@ -626,6 +824,7 @@ async function handleApi(req, res, url) {
   }
 
   if (method === 'DELETE' && pathname === '/api/menu') {
+    if (!requirePin(req, res)) return;
     db.menu = [];
     saveDb();
     broadcast('menu_updated', { action: 'cleared', menu: [] });
@@ -633,6 +832,7 @@ async function handleApi(req, res, url) {
   }
 
   if (method === 'POST' && pathname === '/api/menu') {
+    if (!requirePin(req, res)) return;
     const body = await readJsonBody(req);
     const category = String(body.category || '').trim();
     const name = String(body.name || '').trim();
@@ -663,6 +863,7 @@ async function handleApi(req, res, url) {
 
   const menuToggleMatch = pathname.match(/^\/api\/menu\/([^/]+)\/toggle$/);
   if (method === 'PATCH' && menuToggleMatch) {
+    if (!requirePin(req, res)) return;
     const id = decodeURIComponent(menuToggleMatch[1]);
     const item = db.menu.find((m) => m.id === id);
     if (!item) return sendError(res, 404, 'Menu item not found.');
@@ -680,6 +881,7 @@ async function handleApi(req, res, url) {
     if (idx === -1) return sendError(res, 404, 'Menu item not found.');
 
     if (method === 'PUT') {
+      if (!requirePin(req, res)) return;
       const body = await readJsonBody(req);
       const item = db.menu[idx];
       if (body.category !== undefined) {
@@ -711,6 +913,7 @@ async function handleApi(req, res, url) {
     }
 
     if (method === 'DELETE') {
+      if (!requirePin(req, res)) return;
       const [removed] = db.menu.splice(idx, 1);
       saveDb();
       broadcast('menu_updated', { action: 'deleted', item: removed, menu: db.menu });
@@ -769,6 +972,7 @@ async function handleApi(req, res, url) {
     }
 
     if (action === 'bill-clear') {
+      if (!requirePin(req, res)) return;
       const pending = db.orders.filter((o) => matchesSeat(o) && o.status === 'pending');
       if (pending.length > 0 && !body.force) {
         return sendError(res, 409, `Still has ${pending.length} pending order(s). Accept or cancel them first.`);
@@ -791,6 +995,7 @@ async function handleApi(req, res, url) {
     }
 
     if (action === 'reopen-bill') {
+      if (!requirePin(req, res)) return;
       const targetBilledAt = String(body.billedAt || '').trim();
       const now = new Date().toISOString();
       let reopenedCount = 0;
@@ -978,6 +1183,9 @@ async function handleApi(req, res, url) {
 }
 
 loadDb();
+if (db.menu.length > 0 || db.orders.length > 0) {
+  writeRollingBackup();
+}
 
 const server = http.createServer(async (req, res) => {
   try {

@@ -37,10 +37,15 @@
     menuTableBody: document.getElementById('menu-table-body'),
     settingName: document.getElementById('setting-name'),
     settingTables: document.getElementById('setting-tables'),
+    settingPin: document.getElementById('setting-pin'),
     qrBaseUrl: document.getElementById('qr-base-url'),
     saveSettingsBtn: document.getElementById('save-settings-btn'),
     useLocalOriginBtn: document.getElementById('use-local-origin-btn'),
     useLanUrlBtn: document.getElementById('use-lan-url-btn'),
+    backupStatusBadge: document.getElementById('backup-status-badge'),
+    backupNowBtn: document.getElementById('backup-now-btn'),
+    downloadBackupBtn: document.getElementById('download-backup-btn'),
+    restoreBackupInput: document.getElementById('restore-backup-input'),
     lanHint: document.getElementById('lan-hint'),
     qrGrid: document.getElementById('qr-grid')
   };
@@ -252,6 +257,24 @@
     renderCategoryHelpers();
     renderCategoryOrderList();
     renderMenuTable();
+  }
+
+  async function loadBackupInfo() {
+    try {
+      const b = await api('/api/backup/info');
+      if (b.exists && b.backedUpAt) {
+        const dt = new Date(b.backedUpAt);
+        const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const kb = Math.max(1, Math.round((b.sizeBytes || 0) / 1024));
+        els.backupStatusBadge.textContent = `Last: ${timeStr} (${b.menuCount} items, ${b.ordersCount} orders, ${kb} KB)`;
+        els.backupStatusBadge.className = 'badge badge-served';
+      } else {
+        els.backupStatusBadge.textContent = 'No backup yet';
+        els.backupStatusBadge.className = 'badge badge-neutral';
+      }
+    } catch {
+      els.backupStatusBadge.textContent = 'Unavailable';
+    }
   }
 
   async function loadInfo() {
@@ -470,18 +493,85 @@
 
   els.saveSettingsBtn.addEventListener('click', async () => {
     try {
+      const body = {
+        restaurantName: els.settingName.value.trim(),
+        tableCount: Number(els.settingTables.value)
+      };
+      const pinVal = els.settingPin.value.trim();
+      if (pinVal !== '') {
+        body.counterPin = pinVal;
+      }
       const updated = await api('/api/settings', {
         method: 'PUT',
-        body: JSON.stringify({
-          restaurantName: els.settingName.value.trim(),
-          tableCount: Number(els.settingTables.value)
-        })
+        body: JSON.stringify(body)
       });
+      if (pinVal !== '') {
+        App.setStoredPin(pinVal);
+        els.settingPin.value = '';
+      }
       els.restaurantName.textContent = updated.restaurantName;
       renderQrCodes();
       toast('Settings saved & QR codes updated!', 'success');
     } catch (err) {
       toast(err.message, 'error');
+    }
+  });
+
+  els.backupNowBtn.addEventListener('click', async () => {
+    els.backupNowBtn.disabled = true;
+    try {
+      await api('/api/backup/run', { method: 'POST' });
+      await loadBackupInfo();
+      toast('Full backup saved (old backup replaced)!', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      els.backupNowBtn.disabled = false;
+    }
+  });
+
+  els.downloadBackupBtn.addEventListener('click', async () => {
+    try {
+      const headers = {};
+      const pin = App.getStoredPin();
+      if (pin) headers['X-Counter-Pin'] = pin;
+      const res = await fetch('/api/backup/download', { headers });
+      if (!res.ok) throw new Error('Failed to download backup');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mami-tiffen-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('Full backup downloaded!', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  els.restoreBackupInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!confirm('Restore ALL data from this backup? Current menu and orders will be replaced.')) {
+      e.target.value = '';
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await api('/api/backup/restore', {
+        method: 'POST',
+        body: JSON.stringify({ backup: parsed })
+      });
+      toast(`Restored ${res.menuCount} menu items & ${res.ordersCount} orders!`, 'success', 4500);
+      await Promise.all([loadInfo(), loadMenu(), loadBackupInfo()]);
+    } catch (err) {
+      toast(err.message || 'Invalid backup file.', 'error', 4500);
+    } finally {
+      e.target.value = '';
     }
   });
 
@@ -497,12 +587,14 @@
     }
   });
 
-  // Init
-  Promise.all([loadInfo(), loadMenu()])
-    .then(() => {
-      if (window.location.hash === '#qr') switchTab('qr');
-    })
-    .catch((err) => toast(err.message, 'error'));
+  // Init (PIN-gated)
+  App.ensurePinGate('Admin Menu & Backup').then(() => {
+    Promise.all([loadInfo(), loadMenu(), loadBackupInfo()])
+      .then(() => {
+        if (window.location.hash === '#qr') switchTab('qr');
+      })
+      .catch((err) => toast(err.message, 'error'));
+  });
 
   connectEvents({
     menu_updated: () => loadMenu(),
