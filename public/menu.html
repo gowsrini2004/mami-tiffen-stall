@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mami Tiffen Stall — Menu</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">🍲</span>
+        <span>
+          <span id="restaurant-name">Mami Tiffen Stall</span>
+          <span class="brand-sub"><span id="live-dot" class="live-dot"></span> Scan &amp; Order</span>
+        </span>
+      </div>
+      <span class="badge badge-table" id="table-badge">Table 1</span>
+    </div>
+  </header>
+
+  <main class="container-mobile">
+    <!-- Editing Banner -->
+    <section id="editing-banner" class="running-bill-card has-pending hidden" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+      <div>
+        <strong style="color:var(--primary);">Editing <span id="editing-order-code"></span></strong>
+        <div class="muted" style="font-size:0.8rem;">Update items below, then tap <strong>Save Changes</strong>.</div>
+      </div>
+      <button class="btn btn-sm" id="cancel-edit-btn">Cancel Edit</button>
+    </section>
+
+    <!-- Running Table Orders (shown until billed & cleared) -->
+    <section id="table-orders-section" class="hidden"></section>
+
+    <!-- Sticky Search & Category Pills -->
+    <div class="sticky-filter-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="menu-search"
+          class="input"
+          placeholder="Search dish (English or தமிழ்)..."
+          aria-label="Search menu"
+        />
+      </div>
+      <div class="tabs-scroll-wrap" id="tabs-scroll-wrap">
+        <button type="button" class="tab-arrow hidden" id="tabs-prev-btn" aria-label="Scroll categories left">‹</button>
+        <div id="category-tabs" class="tabs"></div>
+        <button type="button" class="tab-arrow hidden" id="tabs-next-btn" aria-label="Scroll categories right">›</button>
+      </div>
+    </div>
+
+    <!-- Swiggy/Zomato Style Menu List -->
+    <div id="menu-container"></div>
+  </main>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div id="cart-bar" class="cart-bar hidden">
+    <div class="cart-bar-inner" id="open-cart-btn">
+      <div>
+        <div style="font-weight:900;font-size:0.95rem;">
+          <span id="cart-count">0</span> item(s) | <span id="cart-total">₹0</span>
+        </div>
+        <div style="font-size:0.75rem;opacity:0.92;" id="cart-bar-sub">Tap to review &amp; place order</div>
+      </div>
+      <div style="font-weight:900;font-size:0.88rem;letter-spacing:0.02em;">
+        <span id="cart-cta-label">VIEW CART</span> →
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Cart Modal -->
+  <div id="cart-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="margin:0;" id="cart-modal-title">Your Cart</h2>
+          <div class="muted" style="font-size:0.8rem;" id="cart-modal-sub">Table 1</div>
+        </div>
+        <button class="btn btn-sm" id="close-cart-btn">✕</button>
+      </div>
+
+      <div id="cart-items-list"></div>
+
+      <div class="field" style="margin-top:0.8rem;">
+        <label for="order-note">Cooking note (optional)</label>
+        <input type="text" id="order-note" class="input" placeholder="e.g., Less spicy, crisp roast, no onion" />
+      </div>
+
+      <div class="order-total-row" style="margin-top:0.85rem;padding-top:0.65rem;border-top:1px solid var(--border);">
+        <span>Order Total</span>
+        <span id="modal-total">₹0</span>
+      </div>
+
+      <div class="muted" style="font-size:0.78rem;margin-top:0.4rem;">
+        You can edit or cancel this order until the counter accepts it for the kitchen (KOT).
+      </div>
+
+      <div style="display:flex;gap:0.55rem;margin-top:0.9rem;">
+        <button class="btn" id="clear-cart-btn">Clear</button>
+        <button class="btn btn-success btn-block" id="submit-order-btn">Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/menu.js"></script>
+</body>
+</html>

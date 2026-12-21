@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mami Tiffen Stall — Counter &amp; Table KOT View</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">🔔</span>
+        <span>
+          <span id="restaurant-name">Mami Tiffen Stall</span>
+          <span class="brand-sub"><span id="live-dot" class="live-dot"></span> Table-Wise Counter &amp; KOT</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <button class="btn btn-sm" id="sound-toggle-btn">🔊 Sound ON</button>
+        <button class="btn btn-sm btn-danger" id="flush-day-btn" title="Clear all today's orders and reset KOT-001">🗑️ Flush Day</button>
+        <a class="nav-link" href="/waiter.html">Waiter</a>
+        <a class="nav-link active" href="/billing.html">Counter / KOT</a>
+        <a class="nav-link" href="/admin.html">Menu &amp; QRs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Pulsing Alert Banners -->
+    <div id="kot-alert-banner" class="alert-banner kot hidden">
+      <span id="kot-alert-text">🔔 New KOT order waiting!</span>
+      <button class="btn btn-sm" id="jump-pending-btn" style="background:#fff;color:#991b1b;border:none;">Show Pending</button>
+    </div>
+
+    <div id="bill-alert-banner" class="alert-banner bill hidden">
+      <span id="bill-alert-text">🧾 Customer requested bill!</span>
+      <button class="btn btn-sm" id="jump-bill-btn" style="background:#fff;color:#4c1d95;border:none;">Show Bill Requests</button>
+    </div>
+
+    <!-- Stats Row -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Active Tables</div>
+        <div class="stat-value" id="stat-tables">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending KOTs</div>
+        <div class="stat-value" id="stat-pending" style="color:var(--amber);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In Kitchen</div>
+        <div class="stat-value" id="stat-kitchen" style="color:var(--blue);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Served (Unbilled)</div>
+        <div class="stat-value" id="stat-served" style="color:var(--green-dark);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bill Requests</div>
+        <div class="stat-value" id="stat-bills" style="color:var(--purple);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cleared Bills (Today)</div>
+        <div class="stat-value" id="stat-cleared-sales" style="color:var(--text);">₹0</div>
+      </div>
+    </section>
+
+    <!-- Strong Sound Settings Panel -->
+    <section class="sound-panel">
+      <div class="sound-grid">
+        <div class="field">
+          <label for="kot-sound-select">🔔 New Order / KOT Alert Sound</label>
+          <div style="display:flex;gap:0.4rem;">
+            <select id="kot-sound-select" class="select">
+              <option value="kitchen-bell">Loud Kitchen Bell</option>
+              <option value="siren-pulse">Urgent Siren Pulse</option>
+              <option value="heavy-double">Heavy Double Beep</option>
+              <option value="triple-chime">Triple Brass Chime</option>
+            </select>
+            <button class="btn btn-sm" id="test-kot-sound-btn">Test</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bill-sound-select">🧾 Request for Bill Sound</label>
+          <div style="display:flex;gap:0.4rem;">
+            <select id="bill-sound-select" class="select">
+              <option value="cash-register">Cash Register Ring</option>
+              <option value="classic-phone">High Classic Ring</option>
+              <option value="deep-gong">Deep Gong Alert</option>
+              <option value="rising-chime">Rising Chime</option>
+            </select>
+            <button class="btn btn-sm" id="test-bill-sound-btn">Test</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="volume-slider">Alert Volume: <strong id="volume-label">100%</strong></label>
+          <input type="range" id="volume-slider" min="20" max="150" step="10" value="100" style="width:100%;accent-color:var(--primary);" />
+        </div>
+
+        <div class="field" style="flex-direction:row;align-items:center;gap:0.45rem;padding-bottom:0.35rem;">
+          <input type="checkbox" id="repeat-alert-chk" checked style="width:18px;height:18px;" />
+          <label for="repeat-alert-chk" style="margin:0;cursor:pointer;color:var(--text);">Repeat alert every 10s until handled</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Tabs -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+      <div class="tabs" id="counter-tabs">
+        <button class="tab-btn active" data-tab="all">All Active Tables (<span id="tc-all">0</span>)</button>
+        <button class="tab-btn" data-tab="pending">Pending KOT (<span id="tc-pending">0</span>)</button>
+        <button class="tab-btn" data-tab="bill">Bill Requested (<span id="tc-bill">0</span>)</button>
+        <button class="tab-btn" data-tab="served">Served / Ready (<span id="tc-served">0</span>)</button>
+        <button class="tab-btn" data-tab="cleared">Cleared Bills (<span id="tc-cleared">0</span>)</button>
+      </div>
+      <button class="btn btn-sm" id="refresh-btn">↻ Refresh</button>
+    </div>
+
+    <!-- Table-Wise Grouped Grid -->
+    <section id="tables-container" class="tables-grid"></section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/billing.js"></script>
+</body>
+</html>

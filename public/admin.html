@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mami Tiffen Stall — Menu Upload &amp; Table QR Codes</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">📤</span>
+        <span>
+          <span id="restaurant-name">Mami Tiffen Stall</span>
+          <span class="brand-sub">Menu Management &amp; Table QR Codes</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/waiter.html">Waiter</a>
+        <a class="nav-link" href="/billing.html">Counter / KOT</a>
+        <a class="nav-link active" href="/admin.html">Menu &amp; QRs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" id="admin-tabs" style="margin-bottom:0.9rem;">
+      <button class="tab-btn active" data-tab="menu">🍽️ Menu Items &amp; Upload</button>
+      <button class="tab-btn" data-tab="qr">📱 Table QR Codes</button>
+    </div>
+
+    <!-- MENU TAB -->
+    <section id="tab-menu">
+      <!-- CSV / Excel Bulk Upload -->
+      <div class="card" style="margin-bottom:0.9rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+          <div>
+            <h2 class="card-title" style="margin:0;">Upload Menu (CSV or Excel)</h2>
+            <div class="muted" style="font-size:0.82rem;">
+              Columns: <code>category</code>, <code>name</code>, <code>nameTa</code> (Tamil), <code>price</code>, <code>available</code> (ON/OFF — optional).
+            </div>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <a href="/api/menu/template?format=xlsx" class="btn btn-sm">⬇ Excel Template</a>
+            <a href="/api/menu/template?format=csv" class="btn btn-sm">⬇ CSV Template</a>
+          </div>
+        </div>
+
+        <form id="import-form" class="upload-box">
+          <div class="form-grid">
+            <div class="field" style="grid-column: span 2;">
+              <label for="import-file">Select .csv, .xlsx, or .xls file</label>
+              <input type="file" id="import-file" class="input" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" required />
+            </div>
+            <div class="field">
+              <label for="import-mode">Import Mode</label>
+              <select id="import-mode" class="select">
+                <option value="merge">Add / Update (Merge)</option>
+                <option value="replace">Replace Entire Menu</option>
+              </select>
+            </div>
+            <div class="field">
+              <button type="submit" class="btn btn-primary btn-block" id="import-btn">📤 Upload Menu</button>
+            </div>
+          </div>
+          <div id="import-result" class="hidden" style="margin-top:0.65rem;font-size:0.86rem;"></div>
+        </form>
+      </div>
+
+      <!-- Manual Add / Edit Form -->
+      <div class="card" style="margin-bottom:0.9rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+          <h2 class="card-title" style="margin:0;" id="form-title">Add Menu Item Manually</h2>
+          <button class="btn btn-sm hidden" id="cancel-item-edit-btn">Cancel Edit</button>
+        </div>
+
+        <form id="menu-form" class="form-grid">
+          <div class="field">
+            <label for="item-category">Category</label>
+            <input type="text" id="item-category" class="input" list="category-options" placeholder="e.g., Tiffin" required />
+            <datalist id="category-options"></datalist>
+          </div>
+          <div class="field">
+            <label for="item-name">Item Name (English)</label>
+            <input type="text" id="item-name" class="input" placeholder="e.g., Masala Dosa" required />
+          </div>
+          <div class="field">
+            <label for="item-name-ta">Item Name (Tamil / தமிழ்)</label>
+            <input type="text" id="item-name-ta" class="input tamil" placeholder="e.g., மசாலா தோசை" />
+          </div>
+          <div class="field">
+            <label for="item-price">Price (₹)</label>
+            <input type="number" id="item-price" class="input" min="1" step="0.5" placeholder="e.g., 70" required />
+          </div>
+          <div class="field" style="flex-direction:row;align-items:center;gap:0.45rem;padding-bottom:0.45rem;">
+            <input type="checkbox" id="item-available" checked style="width:18px;height:18px;" />
+            <label for="item-available" style="margin:0;cursor:pointer;color:var(--text);">Available (ON)</label>
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-success btn-block" id="save-item-btn">+ Add Item</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Category Display Order -->
+      <div class="card" id="cat-order-card" style="margin-bottom:0.9rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title" style="margin:0;">Category / Submenu Order</h2>
+            <div class="muted" style="font-size:0.8rem;">
+              Drag or use ↑ / ↓ arrows to choose the exact order shown on the customer table ordering page. Updates live!
+            </div>
+          </div>
+          <span class="badge badge-neutral" id="cat-order-count">0 categories</span>
+        </div>
+        <div id="cat-order-list" class="cat-order-list"></div>
+      </div>
+
+      <!-- Menu List Table -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <div>
+            <h2 class="card-title" style="margin:0;">Current Menu (<span id="menu-count">0</span> items)</h2>
+            <div class="muted" style="font-size:0.8rem;">Toggle ON/OFF to instantly show or disable items on customer phones.</div>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <select id="admin-cat-filter" class="select" style="width:auto;min-width:140px;"></select>
+            <input type="search" id="admin-search" class="input" style="width:190px;" placeholder="Search items..." />
+            <button class="btn btn-sm btn-danger" id="clear-menu-btn">Clear All</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Item Name</th>
+                <th>Tamil Name (தமிழ்)</th>
+                <th>Price</th>
+                <th>ON / OFF</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="menu-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR CODES TAB -->
+    <section id="tab-qr" class="hidden">
+      <div class="card" style="margin-bottom:0.9rem;">
+        <h2 class="card-title">Stall &amp; Table QR Settings</h2>
+        <div class="form-grid" style="margin-top:0.6rem;">
+          <div class="field">
+            <label for="setting-name">Hotel / Stall Name</label>
+            <input type="text" id="setting-name" class="input" placeholder="Mami Tiffen Stall" />
+          </div>
+          <div class="field">
+            <label for="setting-tables">Number of Tables</label>
+            <input type="number" id="setting-tables" class="input" min="1" max="100" value="10" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label for="qr-base-url">Base URL in QR Codes (use Wi-Fi IP for phone scanning)</label>
+            <input type="text" id="qr-base-url" class="input" placeholder="http://192.168.1.5:3000" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.8rem;">
+          <button class="btn btn-primary" id="save-settings-btn">Save &amp; Refresh QRs</button>
+          <button class="btn" id="use-local-origin-btn">Use This Browser URL</button>
+          <button class="btn" id="use-lan-url-btn">Use Wi-Fi LAN IP</button>
+        </div>
+        <div class="muted" style="font-size:0.78rem;margin-top:0.45rem;" id="lan-hint"></div>
+      </div>
+
+      <div id="qr-grid" class="qr-grid"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

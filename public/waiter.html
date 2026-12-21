@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mami Tiffen Stall — Waiter Web App</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">🧑‍🍳</span>
+        <span>
+          <span id="restaurant-name">Mami Tiffen Stall</span>
+          <span class="brand-sub"><span id="live-dot" class="live-dot"></span> Waiter Web App</span>
+        </span>
+      </a>
+      <div style="display:flex;align-items:center;gap:0.4rem;">
+        <button class="waiter-name-pill" id="waiter-name-btn" title="Set your name">👤 <span id="waiter-name-label">Set Name</span></button>
+        <a class="nav-link" href="/billing.html" style="padding:0.32rem 0.6rem;font-size:0.78rem;">Counter</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="waiter-container">
+    <!-- TAB 1: TABLES GRID -->
+    <section id="view-tables">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+        <div>
+          <h2 class="card-title" style="margin:0;">All Tables</h2>
+          <div class="muted" style="font-size:0.78rem;">Tap any table to take order, track KOT, or manage bill.</div>
+        </div>
+        <button class="btn btn-sm" id="refresh-tables-btn">↻</button>
+      </div>
+
+      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.75rem;font-size:0.72rem;font-weight:700;">
+        <span class="badge badge-neutral">Free</span>
+        <span class="badge badge-pending">Pending</span>
+        <span class="badge badge-accepted">Preparing</span>
+        <span class="badge badge-served">Served</span>
+        <span class="badge badge-bill">Bill Req</span>
+      </div>
+
+      <div id="waiter-table-grid" class="waiter-table-grid"></div>
+    </section>
+
+    <!-- TAB 2: TAKE ORDER FOR SELECTED TABLE -->
+    <section id="view-order" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem;">
+        <div style="font-weight:900;font-size:1.05rem;">Taking Order — <span id="order-table-label" style="color:var(--primary);">Table 1</span></div>
+        <button class="btn btn-sm" id="open-table-detail-btn">View Table KOTs</button>
+      </div>
+
+      <!-- Quick Table Switcher Strip -->
+      <div id="waiter-table-strip" class="waiter-table-strip"></div>
+
+      <!-- Editing Banner -->
+      <section id="editing-banner" class="running-bill-card has-pending hidden" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+        <div>
+          <strong style="color:var(--primary);">Editing <span id="editing-order-code"></span></strong>
+          <div class="muted" style="font-size:0.78rem;">Update items below and tap Save Changes.</div>
+        </div>
+        <button class="btn btn-sm" id="cancel-edit-btn">Cancel Edit</button>
+      </section>
+
+      <!-- Sticky Search & Category Pills -->
+      <div class="sticky-filter-bar" style="top:55px;">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="menu-search"
+            class="input"
+            placeholder="Search dish (English or தமிழ்)..."
+            aria-label="Search menu"
+          />
+        </div>
+        <div class="tabs-scroll-wrap">
+          <button type="button" class="tab-arrow hidden" id="tabs-prev-btn" aria-label="Scroll left">‹</button>
+          <div id="category-tabs" class="tabs"></div>
+          <button type="button" class="tab-arrow hidden" id="tabs-next-btn" aria-label="Scroll right">›</button>
+        </div>
+      </div>
+
+      <div id="menu-container"></div>
+    </section>
+
+    <!-- TAB 3: ITEMS NEEDED & KOT TRACKER -->
+    <section id="view-needed" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+        <div>
+          <h2 class="card-title" style="margin:0;">Items Needed &amp; KOTs</h2>
+          <div class="muted" style="font-size:0.78rem;">Live total dishes needed across all active tables.</div>
+        </div>
+        <div style="display:flex;gap:0.35rem;">
+          <button class="btn btn-sm active" id="subtab-items-btn" style="background:var(--text);color:#fff;border-color:var(--text);">Items</button>
+          <button class="btn btn-sm" id="subtab-kots-btn">KOTs</button>
+        </div>
+      </div>
+
+      <div id="needed-items-panel"></div>
+      <div id="needed-kots-panel" class="hidden"></div>
+    </section>
+
+    <!-- TAB 4: BILLING OVERVIEW -->
+    <section id="view-bills" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+        <div>
+          <h2 class="card-title" style="margin:0;">Active Bills &amp; Cleared</h2>
+          <div class="muted" style="font-size:0.78rem;">Track unbilled tables, request bills, or mark cleared.</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="muted" style="font-size:0.68rem;font-weight:800;">CLEARED TODAY</div>
+          <div style="font-weight:900;color:var(--green-dark);" id="waiter-cleared-total">₹0</div>
+        </div>
+      </div>
+
+      <div id="waiter-bills-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+    </section>
+  </main>
+
+  <!-- Floating Cart Bar (only on Order tab when cart has items) -->
+  <div id="waiter-cart-bar" class="waiter-cart-bar hidden">
+    <div class="cart-bar-inner" id="open-cart-btn">
+      <div>
+        <div style="font-weight:900;font-size:0.92rem;">
+          <span id="cart-count">0</span> item(s) | <span id="cart-total">₹0</span>
+        </div>
+        <div style="font-size:0.74rem;opacity:0.92;" id="cart-bar-sub">Table 1 · tap to send KOT</div>
+      </div>
+      <div style="font-weight:900;font-size:0.86rem;">
+        <span id="cart-cta-label">REVIEW</span> →
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="waiter-bottom-nav" aria-label="Waiter Navigation">
+    <button class="waiter-nav-btn active" data-wtab="tables">
+      <span class="wnav-icon">🪑</span>
+      <span>Tables</span>
+      <span class="waiter-nav-badge hidden" id="badge-tables">0</span>
+    </button>
+    <button class="waiter-nav-btn" data-wtab="order">
+      <span class="wnav-icon">📝</span>
+      <span>Order</span>
+    </button>
+    <button class="waiter-nav-btn" data-wtab="needed">
+      <span class="wnav-icon">🍳</span>
+      <span>Needed</span>
+      <span class="waiter-nav-badge hidden" id="badge-needed">0</span>
+    </button>
+    <button class="waiter-nav-btn" data-wtab="bills">
+      <span class="wnav-icon">🧾</span>
+      <span>Bills</span>
+      <span class="waiter-nav-badge bill hidden" id="badge-bills">0</span>
+    </button>
+  </nav>
+
+  <!-- Table Detail Sheet Modal -->
+  <div id="table-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="margin:0;" id="table-modal-title">Table 1</h2>
+          <div class="muted" style="font-size:0.78rem;" id="table-modal-sub">Active orders &amp; KOTs</div>
+        </div>
+        <button class="btn btn-sm" id="close-table-modal-btn">✕</button>
+      </div>
+      <div id="table-modal-body"></div>
+      <div style="display:flex;gap:0.5rem;margin-top:0.85rem;">
+        <button class="btn btn-primary btn-block" id="table-modal-add-btn">+ Take New Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Review Modal -->
+  <div id="cart-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="margin:0;" id="cart-modal-title">Review Order</h2>
+          <div class="muted" style="font-size:0.8rem;" id="cart-modal-sub">Table 1</div>
+        </div>
+        <button class="btn btn-sm" id="close-cart-btn">✕</button>
+      </div>
+
+      <div id="cart-items-list"></div>
+
+      <div class="field" style="margin-top:0.75rem;">
+        <label for="order-note">Kitchen note (optional)</label>
+        <input type="text" id="order-note" class="input" placeholder="e.g., Less spicy, crisp roast, parcel" />
+      </div>
+
+      <div id="auto-kot-wrap" style="display:flex;align-items:center;gap:0.5rem;margin-top:0.7rem;padding:0.55rem 0.7rem;background:var(--surface-alt);border-radius:10px;">
+        <input type="checkbox" id="auto-kot-chk" style="width:18px;height:18px;" />
+        <label for="auto-kot-chk" style="margin:0;font-size:0.84rem;font-weight:700;cursor:pointer;">
+          Direct KOT (accept immediately &amp; send straight to kitchen)
+        </label>
+      </div>
+
+      <div class="order-total-row" style="margin-top:0.8rem;padding-top:0.6rem;border-top:1px solid var(--border);">
+        <span>Order Total</span>
+        <span id="modal-total">₹0</span>
+      </div>
+
+      <div style="display:flex;gap:0.5rem;margin-top:0.85rem;">
+        <button class="btn" id="clear-cart-btn">Clear</button>
+        <button class="btn btn-success btn-block" id="submit-order-btn">Send Order to Counter</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/waiter.js"></script>
+</body>
+</html>

@@ -1,0 +1,707 @@
+(function () {
+  const { formatCurrency, formatTime, escapeHtml, api, toast, connectEvents } = App;
+
+  const PREF_KEY = 'mami_counter_sound_prefs_v1';
+  const defaultPrefs = {
+    enabled: true,
+    kotSound: 'kitchen-bell',
+    billSound: 'cash-register',
+    volume: 100,
+    repeat: true
+  };
+  let prefs = { ...defaultPrefs };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+    prefs = { ...defaultPrefs, ...saved };
+  } catch {}
+
+  let orders = [];
+  let billRequests = {};
+  let activeTab = 'all';
+  let audioCtx = null;
+  let repeatTimer = null;
+
+  const els = {
+    restaurantName: document.getElementById('restaurant-name'),
+    liveDot: document.getElementById('live-dot'),
+    soundToggleBtn: document.getElementById('sound-toggle-btn'),
+    flushDayBtn: document.getElementById('flush-day-btn'),
+    kotAlertBanner: document.getElementById('kot-alert-banner'),
+    kotAlertText: document.getElementById('kot-alert-text'),
+    jumpPendingBtn: document.getElementById('jump-pending-btn'),
+    billAlertBanner: document.getElementById('bill-alert-banner'),
+    billAlertText: document.getElementById('bill-alert-text'),
+    jumpBillBtn: document.getElementById('jump-bill-btn'),
+    statTables: document.getElementById('stat-tables'),
+    statPending: document.getElementById('stat-pending'),
+    statKitchen: document.getElementById('stat-kitchen'),
+    statServed: document.getElementById('stat-served'),
+    statBills: document.getElementById('stat-bills'),
+    statClearedSales: document.getElementById('stat-cleared-sales'),
+    kotSoundSelect: document.getElementById('kot-sound-select'),
+    billSoundSelect: document.getElementById('bill-sound-select'),
+    testKotSoundBtn: document.getElementById('test-kot-sound-btn'),
+    testBillSoundBtn: document.getElementById('test-bill-sound-btn'),
+    volumeSlider: document.getElementById('volume-slider'),
+    volumeLabel: document.getElementById('volume-label'),
+    repeatAlertChk: document.getElementById('repeat-alert-chk'),
+    counterTabs: document.getElementById('counter-tabs'),
+    tcAll: document.getElementById('tc-all'),
+    tcPending: document.getElementById('tc-pending'),
+    tcBill: document.getElementById('tc-bill'),
+    tcServed: document.getElementById('tc-served'),
+    tcCleared: document.getElementById('tc-cleared'),
+    refreshBtn: document.getElementById('refresh-btn'),
+    tablesContainer: document.getElementById('tables-container')
+  };
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    } catch {}
+  }
+
+  function syncPrefsUi() {
+    els.soundToggleBtn.textContent = prefs.enabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+    els.kotSoundSelect.value = prefs.kotSound;
+    els.billSoundSelect.value = prefs.billSound;
+    els.volumeSlider.value = prefs.volume;
+    els.volumeLabel.textContent = `${prefs.volume}%`;
+    els.repeatAlertChk.checked = prefs.repeat;
+  }
+
+  // --- Strong Web Audio Synthesis with Compressor Boost ---
+  function getAudioOut() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (!audioCtx) return null;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-12, audioCtx.currentTime);
+    comp.ratio.setValueAtTime(6, audioCtx.currentTime);
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(Math.max(0.05, prefs.volume / 100), audioCtx.currentTime);
+    comp.connect(master);
+    master.connect(audioCtx.destination);
+    return { ctx: audioCtx, out: comp };
+  }
+
+  function tone(audio, type, freq, offset, dur, peak = 0.55, slideTo = null) {
+    const { ctx, out } = audio;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const t0 = ctx.currentTime + offset;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function playKotSound(force = false) {
+    if (!prefs.enabled && !force) return;
+    try {
+      const a = getAudioOut();
+      if (!a) return;
+      const s = prefs.kotSound;
+      if (s === 'kitchen-bell') {
+        tone(a, 'triangle', 1046, 0, 0.35, 0.75);
+        tone(a, 'sine', 2093, 0, 0.4, 0.45);
+        tone(a, 'triangle', 1046, 0.32, 0.5, 0.75);
+        tone(a, 'sine', 2093, 0.32, 0.55, 0.45);
+      } else if (s === 'siren-pulse') {
+        tone(a, 'sawtooth', 720, 0, 0.22, 0.42, 1180);
+        tone(a, 'sawtooth', 1180, 0.24, 0.22, 0.42, 720);
+        tone(a, 'sawtooth', 720, 0.48, 0.28, 0.42, 1280);
+      } else if (s === 'heavy-double') {
+        tone(a, 'square', 880, 0, 0.18, 0.45);
+        tone(a, 'square', 880, 0.24, 0.18, 0.45);
+        tone(a, 'square', 1175, 0.5, 0.32, 0.5);
+      } else {
+        // triple-chime
+        tone(a, 'triangle', 784, 0, 0.28, 0.65);
+        tone(a, 'triangle', 988, 0.2, 0.28, 0.65);
+        tone(a, 'triangle', 1318, 0.4, 0.5, 0.7);
+      }
+    } catch (err) {
+      console.warn('KOT sound error:', err);
+    }
+  }
+
+  function playBillSound(force = false) {
+    if (!prefs.enabled && !force) return;
+    try {
+      const a = getAudioOut();
+      if (!a) return;
+      const s = prefs.billSound;
+      if (s === 'cash-register') {
+        tone(a, 'sine', 1568, 0, 0.14, 0.65);
+        tone(a, 'triangle', 2093, 0.1, 0.55, 0.75);
+        tone(a, 'sine', 2637, 0.1, 0.65, 0.5);
+        tone(a, 'triangle', 2093, 0.58, 0.55, 0.65);
+      } else if (s === 'classic-phone') {
+        for (let i = 0; i < 6; i++) {
+          tone(a, 'triangle', i % 2 === 0 ? 1200 : 1520, i * 0.08, 0.075, 0.6);
+        }
+        for (let i = 0; i < 6; i++) {
+          tone(a, 'triangle', i % 2 === 0 ? 1200 : 1520, 0.6 + i * 0.08, 0.075, 0.6);
+        }
+      } else if (s === 'deep-gong') {
+        tone(a, 'sine', 330, 0, 0.9, 0.85, 290);
+        tone(a, 'triangle', 660, 0, 0.75, 0.5);
+        tone(a, 'sine', 990, 0.02, 0.6, 0.35);
+      } else {
+        // rising-chime
+        tone(a, 'sine', 523, 0, 0.2, 0.65);
+        tone(a, 'sine', 659, 0.14, 0.2, 0.65);
+        tone(a, 'sine', 784, 0.28, 0.22, 0.65);
+        tone(a, 'sine', 1046, 0.42, 0.55, 0.75);
+      }
+    } catch (err) {
+      console.warn('Bill sound error:', err);
+    }
+  }
+
+  function playSoftUpdate() {
+    if (!prefs.enabled) return;
+    try {
+      const a = getAudioOut();
+      if (a) tone(a, 'triangle', 698, 0, 0.22, 0.45);
+    } catch {}
+  }
+
+  document.addEventListener('pointerdown', () => getAudioOut(), { once: true });
+
+  function updateRepeatTimer() {
+    if (repeatTimer) {
+      clearInterval(repeatTimer);
+      repeatTimer = null;
+    }
+    if (!prefs.repeat || !prefs.enabled) return;
+
+    repeatTimer = setInterval(() => {
+      const hasPending = orders.some((o) => o.status === 'pending');
+      const hasBillReq = Object.keys(billRequests).length > 0;
+      if (hasBillReq) playBillSound();
+      else if (hasPending) playKotSound();
+    }, 10000);
+  }
+
+  function groupOrdersByTable() {
+    const map = new Map();
+    for (const order of orders) {
+      if (!['pending', 'accepted', 'served'].includes(order.status)) continue;
+      if (!map.has(order.table)) {
+        map.set(order.table, {
+          table: order.table,
+          orders: [],
+          billRequest: billRequests[String(order.table)] || null
+        });
+      }
+      map.get(order.table).orders.push(order);
+    }
+
+    // Sort orders oldest->newest inside each table so KOT-001, KOT-002 appear in order
+    const groups = [...map.values()].map((g) => {
+      g.orders.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      g.pendingCount = g.orders.filter((o) => o.status === 'pending').length;
+      g.kitchenCount = g.orders.filter((o) => o.status === 'accepted').length;
+      g.servedCount = g.orders.filter((o) => o.status === 'served').length;
+      g.grandTotal = g.orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      g.confirmedTotal = g.orders
+        .filter((o) => o.status === 'accepted' || o.status === 'served')
+        .reduce((s, o) => s + (Number(o.total) || 0), 0);
+
+      // Priority for sorting: bill requested -> pending -> in kitchen -> all served
+      g.priority = g.billRequest ? 0 : g.pendingCount > 0 ? 1 : g.kitchenCount > 0 ? 2 : 3;
+
+      // Combined item totals across ALL confirmed (accepted+served) orders for easy billing on other machine
+      const itemMap = new Map();
+      for (const o of g.orders) {
+        if (o.status !== 'accepted' && o.status !== 'served') continue;
+        for (const it of o.items) {
+          const prev = itemMap.get(it.itemId) || { name: it.name, nameTa: it.nameTa, qty: 0, lineTotal: 0 };
+          prev.qty += it.qty;
+          prev.lineTotal += it.lineTotal;
+          itemMap.set(it.itemId, prev);
+        }
+      }
+      g.combinedItems = [...itemMap.values()];
+      return g;
+    });
+
+    groups.sort((a, b) => a.priority - b.priority || a.table - b.table);
+    return groups;
+  }
+
+  function groupClearedBills() {
+    // Group billed orders by table + billedAt so repeat visits at the same table show as separate bills
+    const map = new Map();
+    for (const o of orders) {
+      if (o.status !== 'billed') continue;
+      const key = `${o.table}__${o.billedAt || o.updatedAt}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          table: o.table,
+          billedAt: o.billedAt || o.updatedAt,
+          orders: []
+        });
+      }
+      map.get(key).orders.push(o);
+    }
+
+    const sessions = [...map.values()].map((s) => {
+      s.orders.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      s.total = s.orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+      const itemMap = new Map();
+      for (const o of s.orders) {
+        for (const it of o.items) {
+          const prev = itemMap.get(it.itemId) || { name: it.name, nameTa: it.nameTa, qty: 0, lineTotal: 0 };
+          prev.qty += it.qty;
+          prev.lineTotal += it.lineTotal;
+          itemMap.set(it.itemId, prev);
+        }
+      }
+      s.combinedItems = [...itemMap.values()];
+      return s;
+    });
+
+    sessions.sort((a, b) => new Date(b.billedAt) - new Date(a.billedAt));
+    return sessions;
+  }
+
+  function renderClearedBills(sessions) {
+    const cancelledOrders = orders.filter((o) => o.status === 'cancelled');
+
+    if (sessions.length === 0 && cancelledOrders.length === 0) {
+      els.tablesContainer.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <strong>No cleared bills yet today.</strong><br/>
+          When you click <em>Mark Billed &amp; Clear Table</em>, that table's bill moves here until you flush the day.
+        </div>
+      `;
+      return;
+    }
+
+    const billsHtml = sessions
+      .map((s) => {
+        const kots = s.orders.map((o) => o.kotNumber || o.orderCode).join(', ');
+        const rows = s.combinedItems
+          .map(
+            (ci) => `
+              <tr>
+                <td>
+                  <strong>${escapeHtml(ci.name)}</strong>
+                  <div class="tamil" style="font-size:0.76rem;">${escapeHtml(ci.nameTa)}</div>
+                </td>
+                <td style="text-align:center;font-weight:900;white-space:nowrap;">×${ci.qty}</td>
+                <td style="text-align:right;white-space:nowrap;">${formatCurrency(ci.lineTotal)}</td>
+              </tr>
+            `
+          )
+          .join('');
+
+        return `
+          <article class="table-group-card">
+            <div class="table-group-head">
+              <div>
+                <div class="table-title-big">Table ${s.table}</div>
+                <div class="muted" style="font-size:0.78rem;">
+                  Cleared ${formatTime(s.billedAt)} · ${escapeHtml(kots)}
+                </div>
+              </div>
+              <span class="badge badge-neutral">✓ Billed &amp; Cleared</span>
+            </div>
+            <table class="order-items-table"><tbody>${rows}</tbody></table>
+            <div class="order-total-row" style="padding-top:0.45rem;border-top:1px solid var(--border);">
+              <span>Bill Total</span>
+              <span>${formatCurrency(s.total)}</span>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    const cancelledHtml =
+      cancelledOrders.length > 0
+        ? `
+          <article class="table-group-card" style="grid-column:1/-1;opacity:0.85;">
+            <div class="table-group-head">
+              <div>
+                <strong>Cancelled Pending Orders (${cancelledOrders.length})</strong>
+                <div class="muted" style="font-size:0.76rem;">Cancelled before KOT acceptance</div>
+              </div>
+              <span class="badge badge-off">Cancelled</span>
+            </div>
+            ${cancelledOrders
+              .map(
+                (o) => `
+                  <div style="display:flex;justify-content:space-between;gap:0.5rem;font-size:0.84rem;padding:0.2rem 0;border-bottom:1px dashed var(--border);">
+                    <span><strong>Table ${o.table}</strong> · ${escapeHtml(o.orderCode)} (${formatTime(o.updatedAt)}) — ${o.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(', ')}</span>
+                    <strong>${formatCurrency(o.total)}</strong>
+                  </div>
+                `
+              )
+              .join('')}
+          </article>
+        `
+        : '';
+
+    els.tablesContainer.innerHTML = billsHtml + cancelledHtml;
+  }
+
+  function render() {
+    const groups = groupOrdersByTable();
+    const clearedSessions = groupClearedBills();
+    const pendingOrdersCount = orders.filter((o) => o.status === 'pending').length;
+    const kitchenCount = orders.filter((o) => o.status === 'accepted').length;
+    const servedCount = orders.filter((o) => o.status === 'served').length;
+    const clearedTotal = clearedSessions.reduce((s, c) => s + c.total, 0);
+    const billReqTables = Object.keys(billRequests);
+
+    els.statTables.textContent = groups.length;
+    els.statPending.textContent = pendingOrdersCount;
+    els.statKitchen.textContent = kitchenCount;
+    els.statServed.textContent = servedCount;
+    els.statBills.textContent = billReqTables.length;
+    els.statClearedSales.textContent = formatCurrency(clearedTotal);
+
+    els.tcAll.textContent = groups.length;
+    els.tcPending.textContent = groups.filter((g) => g.pendingCount > 0).length;
+    els.tcBill.textContent = groups.filter((g) => !!g.billRequest).length;
+    els.tcServed.textContent = groups.filter((g) => g.pendingCount === 0 && g.kitchenCount === 0 && g.servedCount > 0).length;
+    els.tcCleared.textContent = clearedSessions.length;
+
+    // Alert banners
+    if (pendingOrdersCount > 0) {
+      const tbls = groups.filter((g) => g.pendingCount > 0).map((g) => `Table ${g.table}`).join(', ');
+      els.kotAlertText.textContent = `🔔 ${pendingOrdersCount} pending order(s) waiting (${tbls}) — Accept to send KOT!`;
+      els.kotAlertBanner.classList.remove('hidden');
+    } else {
+      els.kotAlertBanner.classList.add('hidden');
+    }
+
+    if (billReqTables.length > 0) {
+      const tbls = billReqTables.map((t) => `Table ${t}`).join(', ');
+      els.billAlertText.textContent = `🧾 BILL REQUESTED — ${tbls}! Prepare bill & clear table.`;
+      els.billAlertBanner.classList.remove('hidden');
+    } else {
+      els.billAlertBanner.classList.add('hidden');
+    }
+
+    const totalAlerts = pendingOrdersCount + billReqTables.length;
+    document.title = totalAlerts > 0 ? `(${totalAlerts}) Counter — Mami Tiffen Stall` : 'Mami Tiffen Stall — Counter & KOT';
+
+    if (activeTab === 'cleared') {
+      renderClearedBills(clearedSessions);
+      return;
+    }
+
+    // Filter by tab
+    let visible = groups;
+    if (activeTab === 'pending') visible = groups.filter((g) => g.pendingCount > 0);
+    else if (activeTab === 'bill') visible = groups.filter((g) => !!g.billRequest);
+    else if (activeTab === 'served') visible = groups.filter((g) => g.pendingCount === 0 && g.kitchenCount === 0 && g.servedCount > 0);
+
+    if (visible.length === 0) {
+      els.tablesContainer.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <strong>No tables in this view right now.</strong><br/>
+          New QR orders and Bill Requests will appear here automatically with strong sound alerts.
+        </div>
+      `;
+      return;
+    }
+
+    els.tablesContainer.innerHTML = visible
+      .map((g) => {
+        let stateClass = 'state-served';
+        const badges = [];
+        if (g.billRequest) {
+          stateClass = 'state-bill';
+          badges.push(`<span class="badge badge-bill">🧾 BILL REQUESTED</span>`);
+        }
+        if (g.pendingCount > 0) {
+          if (!g.billRequest) stateClass = 'state-pending';
+          badges.push(`<span class="badge badge-pending">🔔 ${g.pendingCount} New Order</span>`);
+        }
+        if (!g.billRequest && g.pendingCount === 0) {
+          if (g.kitchenCount > 0) {
+            stateClass = 'state-kitchen';
+            badges.push(`<span class="badge badge-accepted">🍳 In Kitchen</span>`);
+          } else {
+            badges.push(`<span class="badge badge-served">All Served</span>`);
+          }
+        }
+        const statusBadge = `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.25rem;">${badges.join('')}</div>`;
+
+        const roundsHtml = g.orders
+          .map((o) => {
+            const isPending = o.status === 'pending';
+            const isKitchen = o.status === 'accepted';
+            const itemRows = o.items
+              .map(
+                (i) => `
+                  <tr>
+                    <td>
+                      <strong>${escapeHtml(i.name)}</strong>
+                      <div class="tamil" style="font-size:0.76rem;">${escapeHtml(i.nameTa)}</div>
+                    </td>
+                    <td style="text-align:center;font-weight:900;white-space:nowrap;">×${i.qty}</td>
+                    <td style="text-align:right;white-space:nowrap;">${formatCurrency(i.lineTotal)}</td>
+                  </tr>
+                `
+              )
+              .join('');
+
+            let actionHtml = '';
+            if (isPending) {
+              actionHtml = `
+                <div style="display:flex;gap:0.4rem;margin-top:0.45rem;">
+                  <button class="btn btn-primary btn-sm" style="flex:1;" data-action="accept" data-id="${escapeHtml(o.id)}">✓ Accept KOT</button>
+                  <button class="btn btn-danger btn-sm" data-action="cancel" data-id="${escapeHtml(o.id)}">Cancel</button>
+                </div>
+              `;
+            } else if (isKitchen) {
+              actionHtml = `
+                <div style="margin-top:0.45rem;">
+                  <button class="btn btn-success btn-sm btn-block" data-action="serve" data-id="${escapeHtml(o.id)}">✓ Mark as Served</button>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="kot-round ${o.status}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+                  <div>
+                    <strong>${o.kotNumber ? escapeHtml(o.kotNumber) : escapeHtml(o.orderCode)}</strong>
+                    ${o.source === 'waiter' ? `<span class="source-tag">${escapeHtml(o.waiterName || 'Waiter')}</span>` : ''}
+                    ${o.editCount > 0 && isPending ? `<span class="badge badge-pending">Edited ×${o.editCount}</span>` : ''}
+                    <span class="muted" style="font-size:0.75rem;"> · ${formatTime(o.createdAt)}</span>
+                  </div>
+                  <span class="badge ${isPending ? 'badge-pending' : isKitchen ? 'badge-accepted' : 'badge-served'}">
+                    ${isPending ? 'Pending' : isKitchen ? 'Preparing' : '✓ Served'}
+                  </span>
+                </div>
+                <table class="order-items-table"><tbody>${itemRows}</tbody></table>
+                ${o.note ? `<div style="font-size:0.78rem;margin-top:0.25rem;font-style:italic;"><strong>Note:</strong> ${escapeHtml(o.note)}</div>` : ''}
+                ${actionHtml}
+              </div>
+            `;
+          })
+          .join('');
+
+        const combinedHtml =
+          g.combinedItems.length > 0
+            ? `
+              <div class="table-combined-summary">
+                <div style="font-weight:800;font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:0.25rem;">
+                  Combined Confirmed Items (for Billing Machine)
+                </div>
+                ${g.combinedItems
+                  .map(
+                    (ci) => `
+                      <div style="display:flex;justify-content:space-between;gap:0.4rem;padding:0.1rem 0;">
+                        <span><strong>${ci.qty} ×</strong> ${escapeHtml(ci.name)}</span>
+                        <span>${formatCurrency(ci.lineTotal)}</span>
+                      </div>
+                    `
+                  )
+                  .join('')}
+                <div class="order-total-row" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed rgba(0,0,0,0.2);">
+                  <span>Bill Total</span>
+                  <span>${formatCurrency(g.confirmedTotal)}</span>
+                </div>
+              </div>
+            `
+            : '';
+
+        const clearDisabled = g.confirmedTotal === 0 || g.pendingCount > 0;
+        const clearBtn =
+          g.confirmedTotal > 0
+            ? `<button class="btn btn-purple btn-block" data-action="clear-table" data-table="${g.table}" ${clearDisabled ? 'disabled title="Accept or cancel pending order first"' : ''}>
+                 ✅ Mark Billed &amp; Clear Table ${g.table}
+               </button>`
+            : '';
+
+        return `
+          <article class="table-group-card ${stateClass}">
+            <div class="table-group-head">
+              <div>
+                <div class="table-title-big">Table ${g.table}</div>
+                <div class="muted" style="font-size:0.78rem;">${g.orders.length} order round(s) · Total ${formatCurrency(g.grandTotal)}</div>
+              </div>
+              ${statusBadge}
+            </div>
+            ${roundsHtml}
+            ${combinedHtml}
+            ${clearBtn}
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function setTab(tab) {
+    activeTab = tab;
+    for (const btn of els.counterTabs.querySelectorAll('.tab-btn')) {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    }
+    render();
+  }
+
+  async function loadAll() {
+    const [ordersRes, billRes] = await Promise.all([
+      api('/api/orders'),
+      api('/api/bill-requests')
+    ]);
+    orders = ordersRes;
+    billRequests = billRes || {};
+    render();
+  }
+
+  // Events
+  els.counterTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-tab]');
+    if (!btn) return;
+    setTab(btn.dataset.tab);
+  });
+  els.jumpPendingBtn.addEventListener('click', () => setTab('pending'));
+  els.jumpBillBtn.addEventListener('click', () => setTab('bill'));
+  els.refreshBtn.addEventListener('click', () => loadAll().catch((e) => toast(e.message, 'error')));
+
+  els.soundToggleBtn.addEventListener('click', () => {
+    prefs.enabled = !prefs.enabled;
+    savePrefs();
+    syncPrefsUi();
+    updateRepeatTimer();
+    if (prefs.enabled) playSoftUpdate();
+  });
+
+  els.kotSoundSelect.addEventListener('change', (e) => {
+    prefs.kotSound = e.target.value;
+    savePrefs();
+    playKotSound(true);
+  });
+  els.billSoundSelect.addEventListener('change', (e) => {
+    prefs.billSound = e.target.value;
+    savePrefs();
+    playBillSound(true);
+  });
+  els.volumeSlider.addEventListener('input', (e) => {
+    prefs.volume = Number(e.target.value);
+    els.volumeLabel.textContent = `${prefs.volume}%`;
+    savePrefs();
+  });
+  els.repeatAlertChk.addEventListener('change', (e) => {
+    prefs.repeat = e.target.checked;
+    savePrefs();
+    updateRepeatTimer();
+  });
+  els.testKotSoundBtn.addEventListener('click', () => {
+    playKotSound(true);
+    toast('Played KOT Alert Sound', 'warning');
+  });
+  els.testBillSoundBtn.addEventListener('click', () => {
+    playBillSound(true);
+    toast('Played Bill Request Sound', 'bill');
+  });
+
+  els.flushDayBtn.addEventListener('click', async () => {
+    if (!confirm("Flush ALL today's orders and reset KOT counter to KOT-001?\n(Your menu and table settings will be kept safely.)")) return;
+    try {
+      await api('/api/day/flush', { method: 'POST' });
+      toast("Day flushed! Ready for a fresh day (KOT-001).", 'success', 4000);
+      await loadAll();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  els.tablesContainer.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const { action, id, table } = btn.dataset;
+
+    btn.disabled = true;
+    try {
+      if (action === 'accept') {
+        const res = await api(`/api/orders/${encodeURIComponent(id)}/accept`, { method: 'POST' });
+        toast(`${res.kotNumber} accepted for Table ${res.table} (locked)!`, 'success');
+      } else if (action === 'serve') {
+        const res = await api(`/api/orders/${encodeURIComponent(id)}/serve`, { method: 'POST' });
+        toast(`${res.kotNumber} marked Served (still visible until billed).`, 'success');
+      } else if (action === 'cancel') {
+        if (!confirm('Cancel this pending order?')) {
+          btn.disabled = false;
+          return;
+        }
+        await api(`/api/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+        toast('Pending order cancelled.', 'warning');
+      } else if (action === 'clear-table') {
+        if (!confirm(`Confirm Table ${table} is billed on your billing machine and clear it for the next guests?`)) {
+          btn.disabled = false;
+          return;
+        }
+        await api(`/api/tables/${table}/bill-clear`, { method: 'POST', body: JSON.stringify({}) });
+        toast(`Table ${table} billed & cleared!`, 'success');
+      }
+      await loadAll();
+    } catch (err) {
+      toast(err.message, 'error');
+      await loadAll();
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Init
+  syncPrefsUi();
+  updateRepeatTimer();
+
+  Promise.all([
+    api('/api/info').then((info) => {
+      if (info.settings && info.settings.restaurantName) {
+        els.restaurantName.textContent = info.settings.restaurantName;
+      }
+    }),
+    loadAll()
+  ]).catch((err) => toast(err.message, 'error'));
+
+  connectEvents(
+    {
+      settings_updated: (s) => {
+        if (s && s.restaurantName) els.restaurantName.textContent = s.restaurantName;
+      },
+      order_created: (o) => {
+        playKotSound();
+        toast(`🔔 NEW ORDER — Table ${o.table} (${o.orderCode})!`, 'warning', 5000);
+        loadAll();
+      },
+      order_updated: (o) => {
+        playSoftUpdate();
+        toast(`✏️ Table ${o.table} edited ${o.orderCode}.`, 'info', 4000);
+        loadAll();
+      },
+      order_accepted: () => loadAll(),
+      order_served: () => loadAll(),
+      order_cancelled: () => loadAll(),
+      bill_requested: (b) => {
+        playBillSound();
+        toast(`🧾 BILL REQUESTED — Table ${b.table} (${formatCurrency(b.total)})!`, 'bill', 6000);
+        loadAll();
+      },
+      table_cleared: () => loadAll(),
+      day_flushed: () => loadAll()
+    },
+    (connected) => els.liveDot.classList.toggle('offline', !connected)
+  );
+})();

@@ -1,0 +1,13 @@
+{
+  "name": "restaurant-qr-kot",
+  "version": "1.0.0",
+  "description": "Simple restaurant QR ordering, backend menu management, billing alert counter, and KOT generator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "xlsx": "^0.18.5"
+  }
+}

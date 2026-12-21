@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mami Tiffen Stall — Waiter &amp; KOT Web App</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">🍲</span>
+        <span>
+          <span id="restaurant-name">Mami Tiffen Stall</span>
+          <span class="brand-sub">Waiter Order, KOT &amp; Billing Web App</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link active" href="/waiter.html">Waiter Web App</a>
+        <a class="nav-link" href="/billing.html">Counter / KOT</a>
+        <a class="nav-link" href="/admin.html">Menu &amp; QRs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 id="hero-title">Mami Tiffen Stall</h1>
+      <p>
+        Built for fast phone-browser ordering by waiters. Take orders table-wise, see live items needed,
+        track KOTs until served, and manage bills &amp; cleared tables — all in real time.
+      </p>
+    </section>
+
+    <section class="portal-grid">
+      <a href="/waiter.html" class="card portal-card" style="border:2px solid var(--primary);">
+        <div class="portal-icon">🧑‍🍳</div>
+        <div>
+          <span class="badge badge-pending" style="margin-bottom:0.35rem;">PRIMARY</span>
+          <h2 class="card-title">Waiter Web App</h2>
+          <p class="muted" style="margin:0;font-size:0.88rem;">
+            Full mobile web app for waiters: table status grid, fast order taking, live items needed summary, KOT serving, and bill management.
+          </p>
+        </div>
+        <span style="color:var(--primary);font-weight:800;font-size:0.9rem;margin-top:auto;">Open Waiter Web App →</span>
+      </a>
+
+      <a href="/billing.html" class="card portal-card">
+        <div class="portal-icon">🔔</div>
+        <div>
+          <h2 class="card-title">Counter &amp; Table KOT View</h2>
+          <p class="muted" style="margin:0;font-size:0.88rem;">
+            Table-wise grouped KOTs, strong separate sounds for KOT &amp; Bill Requests, Cleared Bills tab, and Flush Day.
+          </p>
+        </div>
+        <span style="color:var(--primary);font-weight:800;font-size:0.88rem;margin-top:auto;">Open Counter View →</span>
+      </a>
+
+      <a href="/admin.html" class="card portal-card">
+        <div class="portal-icon">📤</div>
+        <div>
+          <h2 class="card-title">Menu Upload &amp; Order</h2>
+          <p class="muted" style="margin:0;font-size:0.88rem;">
+            Upload CSV / Excel menus, reorder categories shown on waiter &amp; customer screens, and toggle items ON/OFF live.
+          </p>
+        </div>
+        <span style="color:var(--primary);font-weight:800;font-size:0.88rem;margin-top:auto;">Manage Menu →</span>
+      </a>
+
+      <a href="/menu.html?table=1" class="card portal-card" style="opacity:0.86;">
+        <div class="portal-icon" style="background:var(--surface-alt);color:var(--text-muted);">📱</div>
+        <div>
+          <span class="badge badge-neutral" style="margin-bottom:0.35rem;">FUTURE FEATURE</span>
+          <h2 class="card-title">Customer Self-Order (QR)</h2>
+          <p class="muted" style="margin:0;font-size:0.88rem;">
+            Already built and ready for later when you want guests to scan table QR codes and order directly.
+          </p>
+        </div>
+        <span style="color:var(--text-muted);font-weight:800;font-size:0.88rem;margin-top:auto;">Preview Table 1 QR →</span>
+      </a>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    App.api('/api/info').then((info) => {
+      if (info.settings && info.settings.restaurantName) {
+        document.getElementById('restaurant-name').textContent = info.settings.restaurantName;
+        document.getElementById('hero-title').textContent = info.settings.restaurantName;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
