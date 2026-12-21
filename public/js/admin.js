@@ -11,6 +11,7 @@
     restaurantName: document.getElementById('restaurant-name'),
     adminTabs: document.getElementById('admin-tabs'),
     tabMenu: document.getElementById('tab-menu'),
+    tabSettings: document.getElementById('tab-settings'),
     tabQr: document.getElementById('tab-qr'),
     importForm: document.getElementById('import-form'),
     importFile: document.getElementById('import-file'),
@@ -29,8 +30,13 @@
     saveItemBtn: document.getElementById('save-item-btn'),
     menuCount: document.getElementById('menu-count'),
     catOrderCard: document.getElementById('cat-order-card'),
+    catOrderToggle: document.getElementById('cat-order-toggle'),
+    catOrderArrow: document.getElementById('cat-order-arrow'),
+    catOrderHint: document.getElementById('cat-order-hint'),
+    catOrderBody: document.getElementById('cat-order-body'),
     catOrderCount: document.getElementById('cat-order-count'),
     catOrderList: document.getElementById('cat-order-list'),
+    adminStatusFilter: document.getElementById('admin-status-filter'),
     adminCatFilter: document.getElementById('admin-cat-filter'),
     adminSearch: document.getElementById('admin-search'),
     clearMenuBtn: document.getElementById('clear-menu-btn'),
@@ -55,8 +61,10 @@
       btn.classList.toggle('active', btn.dataset.tab === tab);
     }
     els.tabMenu.classList.toggle('hidden', tab !== 'menu');
+    els.tabSettings.classList.toggle('hidden', tab !== 'settings');
     els.tabQr.classList.toggle('hidden', tab !== 'qr');
     if (tab === 'qr') renderQrCodes();
+    if (tab === 'settings') loadBackupInfo();
   }
 
   function getOrderedCategories() {
@@ -133,10 +141,13 @@
   }
 
   function renderMenuTable() {
+    const status = els.adminStatusFilter.value || 'all';
     const cat = els.adminCatFilter.value || 'All';
     const q = els.adminSearch.value.trim().toLowerCase();
 
     const filtered = menuItems.filter((item) => {
+      if (status === 'on' && !item.available) return false;
+      if (status === 'off' && item.available) return false;
       if (cat !== 'All' && item.category !== cat) return false;
       if (!q) return true;
       return (
@@ -349,9 +360,18 @@
     }
   });
 
+  els.adminStatusFilter.addEventListener('change', renderMenuTable);
   els.adminCatFilter.addEventListener('change', renderMenuTable);
   els.adminSearch.addEventListener('input', renderMenuTable);
   els.cancelItemEditBtn.addEventListener('click', resetForm);
+
+  // Category order expander toggle
+  els.catOrderToggle.addEventListener('click', () => {
+    const willOpen = els.catOrderBody.classList.contains('hidden');
+    els.catOrderBody.classList.toggle('hidden', !willOpen);
+    els.catOrderArrow.textContent = willOpen ? '▾' : '▸';
+    els.catOrderHint.textContent = willOpen ? 'Tap to collapse' : 'Tap to expand';
+  });
 
   // Category order Up / Down buttons
   els.catOrderList.addEventListener('click', (e) => {
@@ -592,6 +612,7 @@
     Promise.all([loadInfo(), loadMenu(), loadBackupInfo()])
       .then(() => {
         if (window.location.hash === '#qr') switchTab('qr');
+        else if (window.location.hash === '#settings') switchTab('settings');
       })
       .catch((err) => toast(err.message, 'error'));
   });

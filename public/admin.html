@@ -27,6 +27,7 @@
   <main class="container">
     <div class="tabs" id="admin-tabs" style="margin-bottom:0.9rem;">
       <button class="tab-btn active" data-tab="menu">🍽️ Menu Items &amp; Upload</button>
+      <button class="tab-btn" data-tab="settings">⚙️ Settings &amp; Backup</button>
       <button class="tab-btn" data-tab="qr">📱 Table QR Codes</button>
     </div>
 
@@ -104,18 +105,22 @@
         </form>
       </div>
 
-      <!-- Category Display Order -->
-      <div class="card" id="cat-order-card" style="margin-bottom:0.9rem;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
-          <div>
+      <!-- Category Display Order (Collapsible Expander) -->
+      <div class="card" id="cat-order-card" style="margin-bottom:0.9rem;padding:0.85rem 1.05rem;">
+        <button type="button" id="cat-order-toggle" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;background:none;border:none;padding:0;cursor:pointer;text-align:left;color:inherit;">
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span id="cat-order-arrow" style="font-size:0.9rem;font-weight:900;transition:transform 0.15s ease;">▸</span>
             <h2 class="card-title" style="margin:0;">Category / Submenu Order</h2>
-            <div class="muted" style="font-size:0.8rem;">
-              Drag or use ↑ / ↓ arrows to choose the exact order shown on the customer table ordering page. Updates live!
-            </div>
+            <span class="badge badge-neutral" id="cat-order-count">0 categories</span>
           </div>
-          <span class="badge badge-neutral" id="cat-order-count">0 categories</span>
+          <span class="muted" style="font-size:0.78rem;" id="cat-order-hint">Tap to expand</span>
+        </button>
+        <div id="cat-order-body" class="hidden" style="margin-top:0.65rem;">
+          <div class="muted" style="font-size:0.8rem;margin-bottom:0.4rem;">
+            Drag or use ↑ / ↓ arrows to choose the exact order shown on the waiter &amp; customer screens. Updates live!
+          </div>
+          <div id="cat-order-list" class="cat-order-list"></div>
         </div>
-        <div id="cat-order-list" class="cat-order-list"></div>
       </div>
 
       <!-- Menu List Table -->
@@ -123,9 +128,14 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;margin-bottom:0.75rem;">
           <div>
             <h2 class="card-title" style="margin:0;">Current Menu (<span id="menu-count">0</span> items)</h2>
-            <div class="muted" style="font-size:0.8rem;">Toggle ON/OFF to instantly show or disable items on customer phones.</div>
+            <div class="muted" style="font-size:0.8rem;">Toggle ON/OFF to instantly show or disable items on waiter &amp; customer phones.</div>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <select id="admin-status-filter" class="select" style="width:auto;min-width:125px;">
+              <option value="all">All Status</option>
+              <option value="on">ON (Available)</option>
+              <option value="off">OFF (Sold Out)</option>
+            </select>
             <select id="admin-cat-filter" class="select" style="width:auto;min-width:140px;"></select>
             <input type="search" id="admin-search" class="input" style="width:190px;" placeholder="Search items..." />
             <button class="btn btn-sm btn-danger" id="clear-menu-btn">Clear All</button>
@@ -150,10 +160,10 @@
       </div>
     </section>
 
-    <!-- QR CODES TAB -->
-    <section id="tab-qr" class="hidden">
+    <!-- SETTINGS & BACKUP TAB -->
+    <section id="tab-settings" class="hidden">
       <div class="card" style="margin-bottom:0.9rem;">
-        <h2 class="card-title">Stall, Security PIN &amp; Table QR Settings</h2>
+        <h2 class="card-title">Stall, Security PIN &amp; Table Settings</h2>
         <div class="form-grid" style="margin-top:0.6rem;">
           <div class="field">
             <label for="setting-name">Hotel / Stall Name</label>
@@ -174,7 +184,7 @@
         </div>
 
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.8rem;">
-          <button class="btn btn-primary" id="save-settings-btn">Save &amp; Refresh QRs</button>
+          <button class="btn btn-primary" id="save-settings-btn">Save Settings</button>
           <button class="btn" id="use-local-origin-btn">Use This Browser URL</button>
           <button class="btn" id="use-lan-url-btn">Use Wi-Fi LAN IP</button>
         </div>
@@ -182,7 +192,7 @@
       </div>
 
       <!-- Full Automatic Backup & Restore -->
-      <div class="card" style="margin-bottom:0.9rem;">
+      <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
           <div>
             <h2 class="card-title" style="margin:0;">💾 Automatic Full Backup (Every 30 mins)</h2>
@@ -202,7 +212,10 @@
           </label>
         </div>
       </div>
+    </section>
 
+    <!-- QR CODES TAB -->
+    <section id="tab-qr" class="hidden">
       <div id="qr-grid" class="qr-grid"></div>
     </section>
   </main>
