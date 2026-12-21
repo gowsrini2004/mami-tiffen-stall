@@ -23,6 +23,7 @@
     headerTitle: document.getElementById('header-title'),
     headerSub: document.getElementById('header-sub'),
     liveDot: document.getElementById('live-dot'),
+    removeSeatBtn: document.getElementById('remove-seat-btn'),
     splitSeatBtn: document.getElementById('split-seat-btn'),
     counterLink: document.getElementById('counter-link'),
     screenTables: document.getElementById('screen-tables'),
@@ -431,13 +432,16 @@
   function updateHeader() {
     if (view === 'tables') {
       els.backBtn.classList.add('hidden');
+      els.removeSeatBtn.classList.add('hidden');
       els.splitSeatBtn.classList.add('hidden');
       els.counterLink.classList.remove('hidden');
       els.headerTitle.textContent = restaurantName;
       els.headerSub.textContent = 'Waiter — Select Table';
     } else {
       const st = getSeatStats(currentTable, currentSeat);
+      const canRemoveSeat = Boolean(currentSeat) && st.kotCount === 0 && !st.billReq;
       els.backBtn.classList.remove('hidden');
+      els.removeSeatBtn.classList.toggle('hidden', !canRemoveSeat);
       els.splitSeatBtn.classList.remove('hidden');
       els.counterLink.classList.add('hidden');
       els.headerTitle.textContent = displayTableLabel(currentTable, currentSeat);
@@ -540,6 +544,37 @@
   // --- Events ---
   els.backBtn.addEventListener('click', backToTables);
   els.refreshBtn.addEventListener('click', () => loadOrdersAndBills().catch((e) => toast(e.message, 'error')));
+
+  els.removeSeatBtn.addEventListener('click', () => {
+    if (!currentSeat) return;
+    const st = getSeatStats(currentTable, currentSeat);
+    if (st.kotCount > 0 || st.billReq) {
+      return toast('Cannot remove a seat that already has KOTs.', 'warning');
+    }
+    const removed = currentSeat;
+    localSplitSeats[currentTable] = (localSplitSeats[currentTable] || []).filter((s) => normSeat(s) !== removed);
+
+    // If only 1 empty seat remains (e.g. A was auto-created with B and has no orders), merge back to normal Table
+    const remainingSeats = getSeatsForTable(currentTable);
+    if (remainingSeats.length === 1) {
+      const only = remainingSeats[0];
+      if (getSeatStats(currentTable, only).kotCount === 0 && !getSeatStats(currentTable, only).billReq) {
+        localSplitSeats[currentTable] = [];
+        currentSeat = '';
+        toast(`Removed split seat — back to Table ${currentTable}`, 'info', 2500);
+        cart.clear();
+        renderAll();
+        return;
+      }
+      currentSeat = only;
+    } else {
+      currentSeat = remainingSeats[0] || '';
+    }
+
+    toast(`Removed ${displayTableLabel(currentTable, removed)}`, 'info', 2500);
+    cart.clear();
+    renderAll();
+  });
 
   els.splitSeatBtn.addEventListener('click', () => {
     const existing = getSeatsForTable(currentTable);
