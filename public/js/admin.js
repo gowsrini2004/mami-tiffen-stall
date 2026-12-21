@@ -49,6 +49,7 @@
     useLocalOriginBtn: document.getElementById('use-local-origin-btn'),
     useLanUrlBtn: document.getElementById('use-lan-url-btn'),
     backupStatusBadge: document.getElementById('backup-status-badge'),
+    githubBackupStatus: document.getElementById('github-backup-status'),
     backupNowBtn: document.getElementById('backup-now-btn'),
     downloadBackupBtn: document.getElementById('download-backup-btn'),
     restoreBackupInput: document.getElementById('restore-backup-input'),
@@ -282,6 +283,21 @@
       } else {
         els.backupStatusBadge.textContent = 'No backup yet';
         els.backupStatusBadge.className = 'badge badge-neutral';
+      }
+      if (els.githubBackupStatus) {
+        const gh = b.github;
+        if (gh && gh.configured) {
+          if (gh.lastError) {
+            els.githubBackupStatus.innerHTML = `☁️ <strong>GitHub Cloud Backup</strong> (${escapeHtml(gh.repo)}) — <span style="color:var(--red);">Error: ${escapeHtml(gh.lastError)}</span>`;
+          } else if (gh.lastPushedAt) {
+            const t = new Date(gh.lastPushedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            els.githubBackupStatus.innerHTML = `☁️ <strong>GitHub Cloud Backup ON</strong> (${escapeHtml(gh.repo)} / ${escapeHtml(gh.file)}) — Last pushed at <strong>${t}</strong>. Auto-restores if Render restarts!`;
+          } else {
+            els.githubBackupStatus.innerHTML = `☁️ <strong>GitHub Cloud Backup ON</strong> (${escapeHtml(gh.repo)} / ${escapeHtml(gh.file)}) — Ready. Click <em>Backup Now</em> or wait for next 30-min auto-backup.`;
+          }
+        } else {
+          els.githubBackupStatus.innerHTML = `☁️ <strong>GitHub Cloud Backup not connected yet.</strong> Add <code>GITHUB_BACKUP_TOKEN</code> and <code>GITHUB_BACKUP_REPO</code> in Render → Environment to auto-push backups every 30 mins.`;
+        }
       }
     } catch {
       els.backupStatusBadge.textContent = 'Unavailable';
@@ -540,9 +556,15 @@
   els.backupNowBtn.addEventListener('click', async () => {
     els.backupNowBtn.disabled = true;
     try {
-      await api('/api/backup/run', { method: 'POST' });
+      const res = await api('/api/backup/run', { method: 'POST' });
       await loadBackupInfo();
-      toast('Full backup saved (old backup replaced)!', 'success');
+      if (res.githubResult && res.githubResult.ok) {
+        toast('Saved locally & pushed to private GitHub backup!', 'success', 4000);
+      } else if (res.githubResult && res.githubResult.error) {
+        toast(`Local backup saved, GitHub push failed: ${res.githubResult.error}`, 'warning', 5000);
+      } else {
+        toast('Full local backup saved (old backup replaced)!', 'success');
+      }
     } catch (err) {
       toast(err.message, 'error');
     } finally {

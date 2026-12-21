@@ -10,3 +10,11 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: GITHUB_BACKUP_TOKEN
+        sync: false
+      - key: GITHUB_BACKUP_REPO
+        sync: false
+      - key: GITHUB_BACKUP_PATH
+        value: backup-latest.json
+      - key: GITHUB_BACKUP_BRANCH
+        value: main

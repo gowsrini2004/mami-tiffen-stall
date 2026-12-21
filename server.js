@@ -14,6 +14,20 @@ const DB_PATH = path.join(DATA_DIR, 'db.json');
 const BACKUP_PATH = path.join(DATA_DIR, 'backup-latest.json');
 const BACKUP_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
+const GH_BACKUP_TOKEN = String(process.env.GITHUB_BACKUP_TOKEN || '').trim();
+const GH_BACKUP_REPO = String(process.env.GITHUB_BACKUP_REPO || '').trim();
+const GH_BACKUP_FILE = String(process.env.GITHUB_BACKUP_PATH || 'backup-latest.json').trim().replace(/^\/+/, '');
+const GH_BACKUP_BRANCH = String(process.env.GITHUB_BACKUP_BRANCH || 'main').trim();
+
+let lastGithubBackup = {
+  configured: Boolean(GH_BACKUP_TOKEN && GH_BACKUP_REPO),
+  repo: GH_BACKUP_REPO || null,
+  file: GH_BACKUP_FILE,
+  branch: GH_BACKUP_BRANCH,
+  lastPushedAt: null,
+  lastError: null
+};
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -146,22 +160,130 @@ function writeRollingBackup() {
 }
 
 function getBackupInfo() {
+  const base = {
+    exists: false,
+    backedUpAt: null,
+    menuCount: 0,
+    ordersCount: 0,
+    sizeBytes: 0,
+    intervalMinutes: 30,
+    github: { ...lastGithubBackup }
+  };
   if (!fs.existsSync(BACKUP_PATH)) {
-    return { exists: false, backedUpAt: null, menuCount: 0, ordersCount: 0, sizeBytes: 0, intervalMinutes: 30 };
+    return base;
   }
   try {
     const stat = fs.statSync(BACKUP_PATH);
     const data = JSON.parse(fs.readFileSync(BACKUP_PATH, 'utf8'));
     return {
+      ...base,
       exists: true,
       backedUpAt: data.backedUpAt || stat.mtime.toISOString(),
       menuCount: Array.isArray(data.menu) ? data.menu.length : 0,
       ordersCount: Array.isArray(data.orders) ? data.orders.length : 0,
-      sizeBytes: stat.size,
-      intervalMinutes: 30
+      sizeBytes: stat.size
     };
   } catch {
-    return { exists: false, backedUpAt: null, menuCount: 0, ordersCount: 0, sizeBytes: 0, intervalMinutes: 30 };
+    return base;
+  }
+}
+
+function buildBackupSnapshot() {
+  return {
+    backedUpAt: new Date().toISOString(),
+    version: 1,
+    settings: db.settings,
+    menu: db.menu,
+    orders: db.orders,
+    billRequests: db.billRequests
+  };
+}
+
+async function pushBackupToGithub() {
+  if (!GH_BACKUP_TOKEN || !GH_BACKUP_REPO) {
+    return { ok: false, skipped: true };
+  }
+  const apiUrl = `https://api.github.com/repos/${GH_BACKUP_REPO}/contents/${GH_BACKUP_FILE}`;
+  const headers = {
+    Authorization: `Bearer ${GH_BACKUP_TOKEN}`,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'mami-tiffen-stall-backup',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+
+  try {
+    let sha = undefined;
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BACKUP_BRANCH)}`, { headers });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
+    } else if (getRes.status !== 404) {
+      const errText = await getRes.text();
+      throw new Error(`GitHub GET failed (${getRes.status}): ${errText.slice(0, 120)}`);
+    }
+
+    const snapshot = buildBackupSnapshot();
+    const contentBase64 = Buffer.from(JSON.stringify(snapshot, null, 2), 'utf8').toString('base64');
+    const body = {
+      message: `Auto-backup ${snapshot.backedUpAt} (${snapshot.menu.length} menu, ${snapshot.orders.length} orders)`,
+      content: contentBase64,
+      branch: GH_BACKUP_BRANCH
+    };
+    if (sha) body.sha = sha;
+
+    const putRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!putRes.ok) {
+      const errText = await putRes.text();
+      throw new Error(`GitHub PUT failed (${putRes.status}): ${errText.slice(0, 120)}`);
+    }
+
+    lastGithubBackup.lastPushedAt = snapshot.backedUpAt;
+    lastGithubBackup.lastError = null;
+    console.log(`☁️  GitHub backup pushed to ${GH_BACKUP_REPO}/${GH_BACKUP_FILE}`);
+    return { ok: true, pushedAt: snapshot.backedUpAt };
+  } catch (err) {
+    lastGithubBackup.lastError = err.message;
+    console.error('GitHub auto-backup error:', err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
+async function restoreFromGithubOnBootIfEmpty() {
+  if (!GH_BACKUP_TOKEN || !GH_BACKUP_REPO) return;
+  if (db.menu.length > 0 || db.orders.length > 0) return;
+
+  const apiUrl = `https://api.github.com/repos/${GH_BACKUP_REPO}/contents/${GH_BACKUP_FILE}?ref=${encodeURIComponent(GH_BACKUP_BRANCH)}`;
+  try {
+    const res = await fetch(apiUrl, {
+      headers: {
+        Authorization: `Bearer ${GH_BACKUP_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'mami-tiffen-stall-backup',
+        'X-GitHub-Api-Version': '2022-11-28'
+      }
+    });
+    if (!res.ok) return;
+    const json = await res.json();
+    if (!json.content) return;
+    const decoded = Buffer.from(json.content, 'base64').toString('utf8');
+    const data = JSON.parse(decoded);
+    if (!data || !Array.isArray(data.menu)) return;
+
+    const empty = createEmptyDb();
+    db.settings = { ...empty.settings, ...(data.settings || {}) };
+    db.menu = data.menu;
+    db.orders = Array.isArray(data.orders) ? data.orders : [];
+    db.billRequests = data.billRequests && typeof data.billRequests === 'object' ? data.billRequests : {};
+    writeDbSync();
+    writeRollingBackup();
+    lastGithubBackup.lastPushedAt = data.backedUpAt || null;
+    console.log(`☁️  Auto-restored from GitHub backup (${db.menu.length} menu items, ${db.orders.length} orders)`);
+  } catch (err) {
+    console.error('GitHub auto-restore on boot failed:', err.message);
   }
 }
 
@@ -189,6 +311,7 @@ setInterval(() => {
   if (db && (db.menu.length > 0 || db.orders.length > 0)) {
     const info = writeRollingBackup();
     if (info) console.log(`💾 Auto-backup saved (${info.menuCount} menu items, ${info.ordersCount} orders)`);
+    pushBackupToGithub();
   }
 }, BACKUP_INTERVAL_MS).unref();
 
@@ -573,7 +696,14 @@ async function handleApi(req, res, url) {
     if (!requirePin(req, res)) return;
     const info = writeRollingBackup();
     if (!info) return sendError(res, 500, 'Failed to write backup.');
-    return sendJson(res, 200, { exists: true, ...info, intervalMinutes: 30 });
+    const ghResult = await pushBackupToGithub();
+    return sendJson(res, 200, {
+      exists: true,
+      ...info,
+      intervalMinutes: 30,
+      github: { ...lastGithubBackup },
+      githubResult: ghResult
+    });
   }
 
   if (method === 'GET' && pathname === '/api/backup/download') {
@@ -1186,6 +1316,7 @@ loadDb();
 if (db.menu.length > 0 || db.orders.length > 0) {
   writeRollingBackup();
 }
+restoreFromGithubOnBootIfEmpty();
 
 const server = http.createServer(async (req, res) => {
   try {
