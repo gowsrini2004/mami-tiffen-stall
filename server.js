@@ -188,11 +188,12 @@ function getBackupInfo() {
   }
 }
 
-function buildBackupSnapshot() {
+function buildBackupSnapshot({ includePin = true } = {}) {
+  const settingsCopy = includePin ? db.settings : publicSettings();
   return {
     backedUpAt: new Date().toISOString(),
     version: 1,
-    settings: db.settings,
+    settings: settingsCopy,
     menu: db.menu,
     orders: db.orders,
     billRequests: db.billRequests
@@ -222,7 +223,7 @@ async function pushBackupToGithub() {
       throw new Error(`GitHub GET failed (${getRes.status}): ${errText.slice(0, 120)}`);
     }
 
-    const snapshot = buildBackupSnapshot();
+    const snapshot = buildBackupSnapshot({ includePin: false });
     const contentBase64 = Buffer.from(JSON.stringify(snapshot, null, 2), 'utf8').toString('base64');
     const body = {
       message: `Auto-backup ${snapshot.backedUpAt} (${snapshot.menu.length} menu, ${snapshot.orders.length} orders)`,
@@ -274,7 +275,9 @@ async function restoreFromGithubOnBootIfEmpty() {
     if (!data || !Array.isArray(data.menu)) return;
 
     const empty = createEmptyDb();
+    const keepPin = db.settings.counterPin;
     db.settings = { ...empty.settings, ...(data.settings || {}) };
+    if (!db.settings.counterPin) db.settings.counterPin = keepPin;
     db.menu = data.menu;
     db.orders = Array.isArray(data.orders) ? data.orders : [];
     db.billRequests = data.billRequests && typeof data.billRequests === 'object' ? data.billRequests : {};
@@ -735,7 +738,7 @@ async function handleApi(req, res, url) {
     const empty = createEmptyDb();
     const keepPin = db.settings.counterPin;
     db.settings = { ...empty.settings, ...(data.settings || {}) };
-    if (db.settings.counterPin === undefined) db.settings.counterPin = keepPin;
+    if (!db.settings.counterPin) db.settings.counterPin = keepPin;
     db.menu = data.menu;
     db.orders = Array.isArray(data.orders) ? data.orders : [];
     db.billRequests = data.billRequests && typeof data.billRequests === 'object' ? data.billRequests : {};
