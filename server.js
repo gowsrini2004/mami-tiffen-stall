@@ -1262,14 +1262,29 @@ async function handleApi(req, res, url) {
     }
 
     if (action === 'cancel') {
-      if (order.status !== 'pending') {
-        return sendError(
-          res,
-          409,
-          'Order has already been accepted and sent to kitchen (KOT generated). It can no longer be cancelled.'
-        );
+      const body = await readJsonBody(req);
+      const seatKey = makeSeatKey(order.table, order.seat);
+      if (order.status === 'billed' || order.status === 'cancelled') {
+        return sendError(res, 409, `Order cannot be cancelled (status: ${order.status}).`);
+      }
+      if (order.status === 'served') {
+        return sendError(res, 409, 'Already served KOT cannot be cancelled. Contact counter if needed.');
+      }
+      if (order.status === 'accepted') {
+        if (db.billRequests[seatKey]) {
+          return sendError(res, 409, 'Bill is requested for this table/seat. Revoke the bill request first to cancel a KOT.');
+        }
+        const allowedByWaiterOrAdmin = body.byWaiter === true || isPinValid(req);
+        if (!allowedByWaiterOrAdmin) {
+          return sendError(
+            res,
+            409,
+            'Order has already been accepted and sent to kitchen (KOT generated). It can no longer be cancelled.'
+          );
+        }
       }
       order.status = 'cancelled';
+      order.cancelledBy = body.byWaiter ? 'waiter' : isPinValid(req) ? 'counter' : 'customer';
       order.updatedAt = new Date().toISOString();
       saveDb();
       broadcast('order_cancelled', order);

@@ -501,8 +501,9 @@
               `;
             } else if (isKitchen) {
               actionHtml = `
-                <div style="margin-top:0.45rem;">
-                  <button class="btn btn-success btn-sm btn-block" data-action="serve" data-id="${escapeHtml(o.id)}">✓ Mark as Served</button>
+                <div style="display:flex;gap:0.4rem;margin-top:0.45rem;">
+                  <button class="btn btn-success btn-sm" style="flex:1;" data-action="serve" data-id="${escapeHtml(o.id)}">✓ Mark as Served</button>
+                  <button class="btn btn-danger btn-sm" data-action="cancel" data-id="${escapeHtml(o.id)}">Cancel</button>
                 </div>
               `;
             }
@@ -742,7 +743,13 @@
         loadAll();
       },
       order_served: () => loadAll(),
-      order_cancelled: () => loadAll(),
+      order_cancelled: (o) => {
+        if (o && o.kotNumber) {
+          playSoftUpdate();
+          toast(`❌ ${o.kotNumber} cancelled (${displayTableLabel(o.table, o.seat)})`, 'warning', 5000);
+        }
+        loadAll();
+      },
       bill_requested: (b) => {
         playBillSound();
         toast(`🧾 BILL REQUESTED — ${displayTableLabel(b.table, b.seat)} (${formatCurrency(b.total)})!`, 'bill', 6000);

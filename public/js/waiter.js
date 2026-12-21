@@ -278,9 +278,10 @@
               <div style="font-size:0.82rem;margin-top:0.15rem;">${itemsText}</div>
               ${o.note ? `<div class="muted" style="font-size:0.75rem;font-style:italic;">Note: ${escapeHtml(o.note)}</div>` : ''}
             </div>
-            <div style="display:flex;align-items:center;gap:0.4rem;">
+            <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
               <strong style="font-size:0.86rem;">${formatCurrency(o.total)}</strong>
               ${isPreparing ? `<button class="btn btn-success btn-sm" data-serve-id="${escapeHtml(o.id)}">Served</button>` : ''}
+              ${(isPreparing || o.status === 'pending') && !st.billReq ? `<button class="btn btn-danger btn-sm" data-cancel-id="${escapeHtml(o.id)}" data-cancel-label="${escapeHtml(label)}">Cancel</button>` : ''}
             </div>
           </div>
         `;
@@ -688,6 +689,26 @@
         toast(err.message, 'error');
       } finally {
         serveBtn.disabled = false;
+      }
+      return;
+    }
+
+    const cancelBtn = e.target.closest('button[data-cancel-id]');
+    if (cancelBtn) {
+      const label = cancelBtn.dataset.cancelLabel || 'this KOT';
+      if (!confirm(`Cancel ${label} for ${displayTableLabel(currentTable, currentSeat)}?`)) return;
+      cancelBtn.disabled = true;
+      try {
+        await api(`/api/orders/${encodeURIComponent(cancelBtn.dataset.cancelId)}/cancel`, {
+          method: 'POST',
+          body: JSON.stringify({ byWaiter: true })
+        });
+        toast(`${label} cancelled.`, 'warning', 3500);
+        await loadOrdersAndBills();
+      } catch (err) {
+        toast(err.message, 'error', 4000);
+      } finally {
+        cancelBtn.disabled = false;
       }
       return;
     }
