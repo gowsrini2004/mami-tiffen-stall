@@ -1,10 +1,10 @@
 {
-  "backedUpAt": "2026-12-28T15:52:41.882Z",
+  "backedUpAt": "2026-12-28T16:04:42.188Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 1,
+    "nextOrderNumber": 2,
     "nextKotNumber": 1,
     "categoryOrder": [
       "South Indian",
@@ -969,6 +969,47 @@
       "available": true
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "ord-5644e0fc1b",
+      "orderCode": "ORD-001",
+      "table": 1,
+      "seat": "",
+      "seatKey": "1",
+      "status": "cancelled",
+      "kotNumber": null,
+      "source": "customer",
+      "waiterName": "",
+      "items": [
+        {
+          "itemId": "m-d84f9ea2",
+          "category": "South Indian",
+          "name": "Idly",
+          "nameTa": "இட்லி",
+          "price": 45,
+          "qty": 1,
+          "lineTotal": 45
+        },
+        {
+          "itemId": "m-dc799d94",
+          "category": "South Indian",
+          "name": "Kuzhi Paniyaram (3 Pcs)",
+          "nameTa": "குழி பணியாரம் (3 பீஸ்)",
+          "price": 50,
+          "qty": 1,
+          "lineTotal": 50
+        }
+      ],
+      "total": 95,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2026-12-28T15:52:56.840Z",
+      "updatedAt": "2026-12-28T15:53:00.877Z",
+      "acceptedAt": null,
+      "servedAt": null,
+      "billedAt": null,
+      "cancelledBy": "customer"
+    }
+  ],
   "billRequests": {}
 }
