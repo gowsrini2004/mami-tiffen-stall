@@ -7,6 +7,9 @@
   let categoryOrder = [];
   let orders = [];
   let billRequests = {};
+  let waiterCalls = {};
+  let waiterAlertCtx = null;
+  let waiterRepeatTimer = null;
 
   // Extra split seats opened locally by waiter (merged with any active seats from server)
   let localSplitSeats = {}; // { [tableNum]: ['A', 'B'] }
@@ -27,6 +30,7 @@
     removeSeatBtn: document.getElementById('remove-seat-btn'),
     splitSeatBtn: document.getElementById('split-seat-btn'),
     counterLink: document.getElementById('counter-link'),
+    waiterCallBanner: document.getElementById('waiter-call-banner'),
     screenTables: document.getElementById('screen-tables'),
     screenTableOrder: document.getElementById('screen-table-order'),
     mainTabTables: document.getElementById('main-tab-tables'),
@@ -179,6 +183,83 @@
     `;
   }
 
+  function playWaiterRingSound() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([120, 80, 120, 80, 180]);
+      if (!waiterAlertCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) waiterAlertCtx = new Ctx();
+      }
+      if (!waiterAlertCtx) return;
+      if (waiterAlertCtx.state === 'suspended') waiterAlertCtx.resume().catch(() => {});
+      const t0 = waiterAlertCtx.currentTime;
+      const playBeep = (freq, start, dur) => {
+        const osc = waiterAlertCtx.createOscillator();
+        const g = waiterAlertCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t0 + start);
+        g.gain.setValueAtTime(0.001, t0 + start);
+        g.gain.exponentialRampToValueAtTime(0.45, t0 + start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + start + dur);
+        osc.connect(g);
+        g.connect(waiterAlertCtx.destination);
+        osc.start(t0 + start);
+        osc.stop(t0 + start + dur + 0.02);
+      };
+      playBeep(988, 0, 0.22);
+      playBeep(1318, 0.2, 0.28);
+      playBeep(1568, 0.42, 0.4);
+    } catch {}
+  }
+
+  document.addEventListener('pointerdown', () => {
+    if (!waiterAlertCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) waiterAlertCtx = new Ctx();
+    }
+    if (waiterAlertCtx && waiterAlertCtx.state === 'suspended') waiterAlertCtx.resume().catch(() => {});
+  }, { once: true });
+
+  function syncWaiterCallTimer() {
+    const hasCalls = Object.keys(waiterCalls).length > 0;
+    if (hasCalls && !waiterRepeatTimer) {
+      waiterRepeatTimer = setInterval(() => {
+        if (Object.keys(waiterCalls).length > 0) playWaiterRingSound();
+      }, 8000);
+    } else if (!hasCalls && waiterRepeatTimer) {
+      clearInterval(waiterRepeatTimer);
+      waiterRepeatTimer = null;
+    }
+  }
+
+  function renderWaiterCallBanner() {
+    const calls = Object.values(waiterCalls || {}).sort((a, b) => new Date(a.calledAt) - new Date(b.calledAt));
+    syncWaiterCallTimer();
+
+    if (calls.length === 0) {
+      els.waiterCallBanner.classList.add('hidden');
+      els.waiterCallBanner.innerHTML = '';
+      return;
+    }
+
+    els.waiterCallBanner.classList.remove('hidden');
+    els.waiterCallBanner.innerHTML = calls
+      .map(
+        (c) => `
+          <div class="alert-banner kot" style="margin-bottom:0.45rem;">
+            <div>
+              <strong>🔔 Table ${c.table} is calling waiter!</strong>
+              <span style="font-size:0.78rem;opacity:0.9;margin-left:0.35rem;">${formatTime(c.calledAt)}</span>
+            </div>
+            <button type="button" class="btn btn-sm" data-ack-table="${c.table}" style="background:#fff;color:#991b1b;border:none;">
+              ✓ Accepting / Going
+            </button>
+          </div>
+        `
+      )
+      .join('');
+  }
+
   function renderTablesGrid() {
     let html = '';
     for (let t = 1; t <= tableCount; t++) {
@@ -195,8 +276,11 @@
       }
 
       for (const st of tilesToShow) {
+        const isCalling = Boolean(waiterCalls[String(st.table)]);
         const kotLabel = st.kotCount === 0 ? 'Free' : `${st.kotCount} KOT${st.kotCount > 1 ? 's' : ''}`;
-        const statusText = st.billReq
+        const statusText = isCalling
+          ? '🔔 CALL'
+          : st.billReq
           ? '🧾 Bill Req'
           : st.state === 'pending'
           ? 'Pending'
@@ -207,10 +291,10 @@
           : '';
 
         html += `
-          <button type="button" class="waiter-table-tile state-${st.state}" data-open-table="${st.table}" data-open-seat="${escapeHtml(st.seat)}">
+          <button type="button" class="waiter-table-tile state-${isCalling ? 'pending' : st.state}" style="${isCalling ? 'border-color:#dc2626;border-width:2.5px;' : ''}" data-open-table="${st.table}" data-open-seat="${escapeHtml(st.seat)}">
             <div class="waiter-table-num">${escapeHtml(shortTableLabel(st.table, st.seat))}</div>
-            <div class="waiter-table-state" style="color:${st.billReq ? 'var(--purple)' : st.kotCount > 0 ? 'var(--text)' : 'var(--text-muted)'};">
-              ${escapeHtml(kotLabel)}${statusText && st.kotCount > 0 ? ` · ${escapeHtml(statusText)}` : ''}
+            <div class="waiter-table-state" style="color:${isCalling ? 'var(--red)' : st.billReq ? 'var(--purple)' : st.kotCount > 0 ? 'var(--text)' : 'var(--text-muted)'};">
+              ${isCalling ? '🔔 CALLING' : `${escapeHtml(kotLabel)}${statusText && st.kotCount > 0 ? ` · ${escapeHtml(statusText)}` : ''}`}
             </div>
             <div class="waiter-table-total ${st.total === 0 ? 'muted' : ''}" style="${st.total === 0 ? 'font-weight:600;' : ''}">
               ${st.total > 0 ? formatCurrency(st.total) : '—'}
@@ -519,6 +603,7 @@
 
   function renderAll() {
     updateHeader();
+    renderWaiterCallBanner();
     renderTablesGrid();
     renderOffItems();
     renderSeatSwitcher();
@@ -586,11 +671,32 @@
   }
 
   async function loadOrdersAndBills() {
-    const [oRes, bRes] = await Promise.all([api('/api/orders?active=true'), api('/api/bill-requests')]);
+    const [oRes, bRes, wRes] = await Promise.all([
+      api('/api/orders?active=true'),
+      api('/api/bill-requests'),
+      api('/api/waiter-calls')
+    ]);
     orders = oRes;
     billRequests = bRes || {};
+    waiterCalls = wRes || {};
     renderAll();
   }
+
+  els.waiterCallBanner.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-ack-table]');
+    if (!btn) return;
+    const t = Number(btn.dataset.ackTable);
+    btn.disabled = true;
+    try {
+      await api(`/api/tables/${t}/ack-waiter`, { method: 'POST' });
+      delete waiterCalls[String(t)];
+      toast(`Accepted Table ${t} waiter call!`, 'success', 3000);
+      renderAll();
+    } catch (err) {
+      toast(err.message, 'error');
+      btn.disabled = false;
+    }
+  });
 
   // --- Events ---
   els.backBtn.addEventListener('click', backToTables);
@@ -859,7 +965,22 @@
       },
       day_flushed: () => {
         localSplitSeats = {};
+        waiterCalls = {};
         loadOrdersAndBills();
+      },
+      waiter_called: (c) => {
+        if (c && c.table) {
+          waiterCalls[String(c.table)] = c;
+          playWaiterRingSound();
+          toast(`🔔 Table ${c.table} is calling waiter!`, 'error', 5000);
+          renderAll();
+        }
+      },
+      waiter_acked: (a) => {
+        if (a && a.table) {
+          delete waiterCalls[String(a.table)];
+          renderAll();
+        }
       }
     },
     (connected) => els.liveDot.classList.toggle('offline', !connected)

@@ -17,6 +17,7 @@
 
   let orders = [];
   let billRequests = {};
+  let waiterCalls = {};
   let activeTab = 'all';
   let audioCtx = null;
   let repeatTimer = null;
@@ -26,6 +27,7 @@
     liveDot: document.getElementById('live-dot'),
     soundToggleBtn: document.getElementById('sound-toggle-btn'),
     flushDayBtn: document.getElementById('flush-day-btn'),
+    waiterCallBanner: document.getElementById('waiter-call-banner'),
     kotAlertBanner: document.getElementById('kot-alert-banner'),
     kotAlertText: document.getElementById('kot-alert-text'),
     jumpPendingBtn: document.getElementById('jump-pending-btn'),
@@ -188,9 +190,11 @@
     if (!prefs.repeat || !prefs.enabled) return;
 
     repeatTimer = setInterval(() => {
+      const hasWaiterCalls = Object.keys(waiterCalls).length > 0;
       const hasPending = orders.some((o) => o.status === 'pending');
       const hasBillReq = Object.keys(billRequests).length > 0;
-      if (hasBillReq) playBillSound();
+      if (hasWaiterCalls) playKotSound();
+      else if (hasBillReq) playBillSound();
       else if (hasPending) playKotSound();
     }, 10000);
   }
@@ -406,6 +410,27 @@
     els.tcServed.textContent = groups.filter((g) => g.pendingCount === 0 && g.kitchenCount === 0 && g.servedCount > 0).length;
     els.tcCleared.textContent = clearedSessions.length;
 
+    // Waiter call banner
+    const calls = Object.values(waiterCalls || {}).sort((a, b) => new Date(a.calledAt) - new Date(b.calledAt));
+    if (calls.length > 0) {
+      els.waiterCallBanner.classList.remove('hidden');
+      els.waiterCallBanner.innerHTML = calls
+        .map(
+          (c) => `
+            <div class="alert-banner kot" style="margin-bottom:0.45rem;">
+              <span>🔔 WAITER CALLED — Table ${c.table} (${formatTime(c.calledAt)})!</span>
+              <button type="button" class="btn btn-sm" data-ack-table="${c.table}" style="background:#fff;color:#991b1b;border:none;">
+                ✓ Accept / Going
+              </button>
+            </div>
+          `
+        )
+        .join('');
+    } else {
+      els.waiterCallBanner.classList.add('hidden');
+      els.waiterCallBanner.innerHTML = '';
+    }
+
     // Alert banners
     if (pendingOrdersCount > 0) {
       const tbls = groups.filter((g) => g.pendingCount > 0).map((g) => `Table ${g.table}`).join(', ');
@@ -426,7 +451,7 @@
       els.billAlertBanner.classList.add('hidden');
     }
 
-    const totalAlerts = pendingOrdersCount + billReqTables.length;
+    const totalAlerts = pendingOrdersCount + billReqTables.length + calls.length;
     document.title = totalAlerts > 0 ? `(${totalAlerts}) Counter — Mami Tiffen Stall` : 'Mami Tiffen Stall — Counter & KOT';
 
     if (activeTab === 'cleared') {
@@ -589,14 +614,32 @@
   }
 
   async function loadAll() {
-    const [ordersRes, billRes] = await Promise.all([
+    const [ordersRes, billRes, waiterRes] = await Promise.all([
       api('/api/orders'),
-      api('/api/bill-requests')
+      api('/api/bill-requests'),
+      api('/api/waiter-calls')
     ]);
     orders = ordersRes;
     billRequests = billRes || {};
+    waiterCalls = waiterRes || {};
     render();
   }
+
+  els.waiterCallBanner.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-ack-table]');
+    if (!btn) return;
+    const t = Number(btn.dataset.ackTable);
+    btn.disabled = true;
+    try {
+      await api(`/api/tables/${t}/ack-waiter`, { method: 'POST' });
+      delete waiterCalls[String(t)];
+      toast(`Accepted Table ${t} waiter call!`, 'success', 3000);
+      render();
+    } catch (err) {
+      toast(err.message, 'error');
+      btn.disabled = false;
+    }
+  });
 
   // Events
   els.counterTabs.addEventListener('click', (e) => {
@@ -764,7 +807,21 @@
         loadAll();
       },
       table_cleared: () => loadAll(),
-      day_flushed: () => loadAll()
+      day_flushed: () => { waiterCalls = {}; loadAll(); },
+      waiter_called: (c) => {
+        if (c && c.table) {
+          waiterCalls[String(c.table)] = c;
+          playKotSound();
+          toast(`🔔 WAITER CALLED — Table ${c.table}!`, 'error', 6000);
+          render();
+        }
+      },
+      waiter_acked: (a) => {
+        if (a && a.table) {
+          delete waiterCalls[String(a.table)];
+          render();
+        }
+      }
     },
     (connected) => els.liveDot.classList.toggle('offline', !connected)
   );

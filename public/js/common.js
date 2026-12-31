@@ -112,7 +112,6 @@ window.App = (function () {
             <div id="pin-gate-error" style="color:var(--red);font-size:0.82rem;font-weight:700;min-height:1.1rem;"></div>
             <button type="submit" class="btn btn-primary btn-block" id="pin-gate-submit">Unlock</button>
           </form>
-          <p class="muted" style="font-size:0.74rem;margin:0.85rem 0 0;">Default PIN: <strong>1234</strong> (change in Admin → Stall Settings)</p>
         </div>
       `;
       document.body.appendChild(backdrop);

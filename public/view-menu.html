@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mami Tiffen Stall — Menu</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">🍲</span>
+        <span>
+          <span id="restaurant-name">Mami Tiffen Stall</span>
+          <span class="brand-sub"><span id="live-dot" class="live-dot"></span> Digital Menu</span>
+        </span>
+      </div>
+      <span class="badge badge-table" id="table-badge">Table 1</span>
+    </div>
+  </header>
+
+  <main class="container-mobile" style="padding-bottom:3rem;">
+    <!-- Prominent Ring Waiter Card -->
+    <section id="ring-card" class="card" style="margin-bottom:0.8rem;text-align:center;border:1.5px solid #fecdd3;background:#fff;">
+      <button type="button" class="btn btn-primary btn-block" id="ring-waiter-btn" style="padding:0.9rem 1rem;font-size:1.05rem;border-radius:12px;">
+        🔔 Ring Waiter
+      </button>
+      <div id="ring-status" class="muted" style="font-size:0.82rem;margin-top:0.45rem;">
+        Tap to call a waiter to <strong id="ring-table-label">Table 1</strong>
+      </div>
+    </section>
+
+    <!-- Sticky Search & Scrollable Category Pills -->
+    <div class="sticky-filter-bar" style="top:56px;">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="menu-search"
+          class="input"
+          placeholder="Search dish (English or தமிழ்)..."
+          aria-label="Search menu"
+        />
+      </div>
+      <div class="tabs-scroll-wrap">
+        <button type="button" class="tab-arrow hidden" id="tabs-prev-btn" aria-label="Scroll left">‹</button>
+        <div id="category-tabs" class="tabs"></div>
+        <button type="button" class="tab-arrow hidden" id="tabs-next-btn" aria-label="Scroll right">›</button>
+      </div>
+    </div>
+
+    <!-- Read-Only Menu List -->
+    <div id="menu-container"></div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/view-menu.js"></script>
+</body>
+</html>
