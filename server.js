@@ -728,6 +728,59 @@ async function handleApi(req, res, url) {
     return res.end(JSON.stringify(snapshot, null, 2));
   }
 
+  if (method === 'POST' && pathname === '/api/backup/restore-github') {
+    if (!requirePin(req, res)) return;
+    if (!GH_BACKUP_TOKEN || !GH_BACKUP_REPO) {
+      return sendError(res, 400, 'GitHub backup is not configured. Set GITHUB_BACKUP_TOKEN and GITHUB_BACKUP_REPO.');
+    }
+    const apiUrl = `https://api.github.com/repos/${GH_BACKUP_REPO}/contents/${GH_BACKUP_FILE}?ref=${encodeURIComponent(GH_BACKUP_BRANCH)}`;
+    try {
+      const ghRes = await fetch(apiUrl, {
+        headers: {
+          Authorization: `Bearer ${GH_BACKUP_TOKEN}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'mami-tiffen-stall-backup',
+          'X-GitHub-Api-Version': '2022-11-28'
+        }
+      });
+      if (!ghRes.ok) {
+        const errText = await ghRes.text();
+        return sendError(res, ghRes.status, `GitHub fetch failed (${ghRes.status}): ${errText.slice(0, 120)}`);
+      }
+      const json = await ghRes.json();
+      if (!json.content) {
+        return sendError(res, 400, 'Backup file on GitHub is empty or invalid.');
+      }
+      const decoded = Buffer.from(json.content, 'base64').toString('utf8');
+      const data = JSON.parse(decoded);
+      if (!data || typeof data !== 'object' || !Array.isArray(data.menu)) {
+        return sendError(res, 400, 'Invalid backup format in GitHub backup file.');
+      }
+      const empty = createEmptyDb();
+      const keepPin = db.settings.counterPin;
+      db.settings = { ...empty.settings, ...(data.settings || {}) };
+      if (!db.settings.counterPin) db.settings.counterPin = keepPin;
+      db.menu = data.menu;
+      db.orders = Array.isArray(data.orders) ? data.orders : [];
+      db.billRequests = data.billRequests && typeof data.billRequests === 'object' ? data.billRequests : {};
+      saveDb();
+      writeRollingBackup();
+      lastGithubBackup.lastPushedAt = data.backedUpAt || lastGithubBackup.lastPushedAt;
+      broadcast('menu_updated', { action: 'restored', menu: db.menu });
+      broadcast('settings_updated', publicSettings());
+      broadcast('day_flushed', { restoredAt: new Date().toISOString() });
+      return sendJson(res, 200, {
+        ok: true,
+        source: 'github',
+        backedUpAt: data.backedUpAt || null,
+        menuCount: db.menu.length,
+        ordersCount: db.orders.length
+      });
+    } catch (err) {
+      return sendError(res, 500, 'GitHub restore failed: ' + err.message);
+    }
+  }
+
   if (method === 'POST' && pathname === '/api/backup/restore') {
     if (!requirePin(req, res)) return;
     const body = await readJsonBody(req);

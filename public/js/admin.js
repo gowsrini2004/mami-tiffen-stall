@@ -53,6 +53,7 @@
     backupNowBtn: document.getElementById('backup-now-btn'),
     downloadBackupBtn: document.getElementById('download-backup-btn'),
     restoreBackupInput: document.getElementById('restore-backup-input'),
+    restoreGithubBtn: document.getElementById('restore-github-btn'),
     lanHint: document.getElementById('lan-hint'),
     qrGrid: document.getElementById('qr-grid')
   };
@@ -614,6 +615,23 @@
       toast(err.message || 'Invalid backup file.', 'error', 4500);
     } finally {
       e.target.value = '';
+    }
+  });
+
+  els.restoreGithubBtn.addEventListener('click', async () => {
+    if (!confirm('Restore ALL data from your GitHub backup (backup-latest.json)? Current menu and orders will be replaced.')) {
+      return;
+    }
+    els.restoreGithubBtn.disabled = true;
+    try {
+      const res = await api('/api/backup/restore-github', { method: 'POST' });
+      const timeNote = res.backedUpAt ? ` (from ${new Date(res.backedUpAt).toLocaleString()})` : '';
+      toast(`Restored from GitHub: ${res.menuCount} items, ${res.ordersCount} orders${timeNote}!`, 'success', 4500);
+      await Promise.all([loadInfo(), loadMenu(), loadBackupInfo()]);
+    } catch (err) {
+      toast(err.message, 'error', 4500);
+    } finally {
+      els.restoreGithubBtn.disabled = false;
     }
   });
 
