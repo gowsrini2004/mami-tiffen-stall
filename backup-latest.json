@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2026-12-31T15:41:10.321Z",
+  "backedUpAt": "2026-12-31T16:11:10.608Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 15,
-    "nextKotNumber": 15,
+    "nextOrderNumber": 20,
+    "nextKotNumber": 20,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -1393,7 +1393,7 @@
       "table": 8,
       "seat": "",
       "seatKey": "8",
-      "status": "accepted",
+      "status": "served",
       "kotNumber": "KOT-013",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1430,9 +1430,9 @@
       "note": "",
       "editCount": 3,
       "createdAt": "2026-12-31T15:33:51.380Z",
-      "updatedAt": "2026-12-31T15:40:04.848Z",
+      "updatedAt": "2026-12-31T15:59:51.492Z",
       "acceptedAt": "2026-12-31T15:33:51.380Z",
-      "servedAt": null,
+      "servedAt": "2026-12-31T15:59:51.492Z",
       "billedAt": null,
       "editedBy": "waiter"
     },
@@ -1482,17 +1482,213 @@
           "price": 80,
           "qty": 1,
           "lineTotal": 80
+        },
+        {
+          "itemId": "m-061a9635",
+          "category": "South Indian",
+          "name": "Parota (2 Pcs)",
+          "nameTa": "பரோட்டா (2 பீஸ்)",
+          "price": 80,
+          "qty": 3,
+          "lineTotal": 240
         }
       ],
-      "total": 575,
+      "total": 815,
+      "note": "",
+      "editCount": 1,
+      "createdAt": "2026-12-31T15:40:58.392Z",
+      "updatedAt": "2026-12-31T15:43:54.881Z",
+      "acceptedAt": "2026-12-31T15:40:58.392Z",
+      "servedAt": null,
+      "billedAt": null,
+      "editedBy": "waiter"
+    },
+    {
+      "id": "ord-d0e3393855",
+      "orderCode": "ORD-015",
+      "table": 4,
+      "seat": "",
+      "seatKey": "4",
+      "status": "accepted",
+      "kotNumber": "KOT-015",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-d84f9ea2",
+          "category": "South Indian",
+          "name": "Idly",
+          "nameTa": "இட்லி",
+          "price": 45,
+          "qty": 1,
+          "lineTotal": 45
+        },
+        {
+          "itemId": "m-624368cf",
+          "category": "Dosa Varieties",
+          "name": "Onion Podi Uthappam",
+          "nameTa": "ஆனியன் பொடி ஊத்தப்பம்",
+          "price": 110,
+          "qty": 1,
+          "lineTotal": 110
+        }
+      ],
+      "total": 155,
       "note": "",
       "editCount": 0,
-      "createdAt": "2026-12-31T15:40:58.392Z",
-      "updatedAt": "2026-12-31T15:40:58.392Z",
-      "acceptedAt": "2026-12-31T15:40:58.392Z",
+      "createdAt": "2026-12-31T15:41:29.911Z",
+      "updatedAt": "2026-12-31T15:41:29.911Z",
+      "acceptedAt": "2026-12-31T15:41:29.911Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-62bad5523f",
+      "orderCode": "ORD-016",
+      "table": 4,
+      "seat": "",
+      "seatKey": "4",
+      "status": "accepted",
+      "kotNumber": "KOT-016",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-d84f9ea2",
+          "category": "South Indian",
+          "name": "Idly",
+          "nameTa": "இட்லி",
+          "price": 45,
+          "qty": 1,
+          "lineTotal": 45
+        }
+      ],
+      "total": 45,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2026-12-31T15:50:11.715Z",
+      "updatedAt": "2026-12-31T15:50:11.715Z",
+      "acceptedAt": "2026-12-31T15:50:11.715Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-5f569ccf47",
+      "orderCode": "ORD-017",
+      "table": 7,
+      "seat": "",
+      "seatKey": "7",
+      "status": "accepted",
+      "kotNumber": "KOT-017",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-ccc3ed33",
+          "category": "Dosa Varieties",
+          "name": "Ghee Masala Dosa",
+          "nameTa": "நெய் மசாலா தோசை",
+          "price": 120,
+          "qty": 1,
+          "lineTotal": 120
+        },
+        {
+          "itemId": "m-b034a58b",
+          "category": "Dosa Varieties",
+          "name": "Onion Rava",
+          "nameTa": "ஆனியன் ரவா",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-b2b3af14",
+          "category": "Dosa Varieties",
+          "name": "Podi Dosa",
+          "nameTa": "பொடி தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        }
+      ],
+      "total": 320,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2026-12-31T15:55:49.695Z",
+      "updatedAt": "2026-12-31T15:55:49.695Z",
+      "acceptedAt": "2026-12-31T15:55:49.695Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-2fa506afc7",
+      "orderCode": "ORD-018",
+      "table": 5,
+      "seat": "",
+      "seatKey": "5",
+      "status": "accepted",
+      "kotNumber": "KOT-018",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-a195a4a4",
+          "category": "Naan & Roti",
+          "name": "Chilli Idly",
+          "nameTa": "சில்லி இட்லி",
+          "price": 160,
+          "qty": 1,
+          "lineTotal": 160
+        }
+      ],
+      "total": 160,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2026-12-31T16:05:05.320Z",
+      "updatedAt": "2026-12-31T16:05:05.320Z",
+      "acceptedAt": "2026-12-31T16:05:05.320Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-1d412c561a",
+      "orderCode": "ORD-019",
+      "table": 6,
+      "seat": "",
+      "seatKey": "6",
+      "status": "accepted",
+      "kotNumber": "KOT-019",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-0c404363",
+          "category": "Dosa Varieties",
+          "name": "Mushroom Masala Dosa",
+          "nameTa": "மஷ்ரூம் மசாலா தோசை",
+          "price": 120,
+          "qty": 2,
+          "lineTotal": 240
+        }
+      ],
+      "total": 240,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2026-12-31T16:07:10.015Z",
+      "updatedAt": "2026-12-31T16:07:10.015Z",
+      "acceptedAt": "2026-12-31T16:07:10.015Z",
       "servedAt": null,
       "billedAt": null
     }
   ],
-  "billRequests": {}
+  "billRequests": {
+    "4": {
+      "table": 4,
+      "seat": "",
+      "seatKey": "4",
+      "total": 200,
+      "orderCount": 2,
+      "requestedAt": "2026-12-31T15:57:02.784Z"
+    }
+  }
 }
