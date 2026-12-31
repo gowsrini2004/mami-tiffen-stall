@@ -21,6 +21,7 @@
   let selectedCategory = 'All';
   let searchQuery = '';
   let cart = new Map(); // itemId -> qty
+  let editingOrderId = null;
 
   const els = {
     backBtn: document.getElementById('back-to-tables-btn'),
@@ -41,6 +42,9 @@
     offItemsPanel: document.getElementById('off-items-panel'),
     seatSwitcher: document.getElementById('seat-switcher'),
     tableKotCard: document.getElementById('table-kot-card'),
+    editingBanner: document.getElementById('editing-banner'),
+    editingKotLabel: document.getElementById('editing-kot-label'),
+    cancelEditBtn: document.getElementById('cancel-edit-btn'),
     menuSearch: document.getElementById('menu-search'),
     categoryTabs: document.getElementById('category-tabs'),
     tabsPrevBtn: document.getElementById('tabs-prev-btn'),
@@ -357,6 +361,7 @@
             <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
               <strong style="font-size:0.86rem;">${formatCurrency(o.total)}</strong>
               ${isPreparing ? `<button class="btn btn-success btn-sm" data-serve-id="${escapeHtml(o.id)}">Served</button>` : ''}
+              ${!st.billReq ? `<button class="btn btn-sm" data-edit-id="${escapeHtml(o.id)}">Edit</button>` : ''}
               ${(isPreparing || o.status === 'pending') && !st.billReq ? `<button class="btn btn-danger btn-sm" data-cancel-id="${escapeHtml(o.id)}" data-cancel-label="${escapeHtml(label)}">Cancel</button>` : ''}
             </div>
           </div>
@@ -494,38 +499,68 @@
     els.menuContainer.innerHTML = html;
   }
 
+  function getEditingOrder() {
+    if (!editingOrderId) return null;
+    return orders.find((o) => o.id === editingOrderId) || null;
+  }
+
   function getCartSummary() {
     let count = 0;
     let total = 0;
     const items = [];
+    const editingOrder = getEditingOrder();
     for (const [itemId, qty] of cart.entries()) {
       if (qty <= 0) continue;
       const m = menuItems.find((x) => x.id === itemId);
-      if (!m) continue;
-      const lineTotal = m.price * qty;
+      const fallback = editingOrder ? editingOrder.items.find((i) => i.itemId === itemId) : null;
+      const info = m || fallback;
+      if (!info) continue;
+      const lineTotal = info.price * qty;
       count += qty;
       total += lineTotal;
-      items.push({ itemId, name: m.name, nameTa: m.nameTa, price: m.price, qty, lineTotal });
+      items.push({ itemId, name: info.name, nameTa: info.nameTa, price: info.price, qty, lineTotal });
     }
     return { count, total, items };
   }
 
   function renderCartBar() {
     const billLocked = Boolean(getSeatStats(currentTable, currentSeat).billReq);
-    if (billLocked && cart.size > 0) cart.clear();
+    if (billLocked && cart.size > 0) {
+      cart.clear();
+      editingOrderId = null;
+    }
+    const editingOrder = getEditingOrder();
     const { count, total } = getCartSummary();
     const show = view === 'order' && count > 0 && !billLocked;
+
+    if (els.editingBanner) {
+      if (editingOrder && view === 'order') {
+        els.editingBanner.classList.remove('hidden');
+        els.editingKotLabel.textContent = editingOrder.kotNumber || editingOrder.orderCode;
+        els.openCartBtn.classList.add('editing');
+      } else {
+        els.editingBanner.classList.add('hidden');
+        els.openCartBtn.classList.remove('editing');
+      }
+    }
+
     els.cartBar.classList.toggle('hidden', !show);
     if (count > 0) {
       els.cartCount.textContent = count;
       els.cartTotal.textContent = formatCurrency(total);
-      els.cartBarSub.textContent = `${displayTableLabel(currentTable, currentSeat)} · tap to send KOT`;
+      els.cartBarSub.textContent = editingOrder
+        ? `Editing ${editingOrder.kotNumber || editingOrder.orderCode} · tap to save`
+        : `${displayTableLabel(currentTable, currentSeat)} · tap to send KOT`;
     }
   }
 
   function renderCartModal() {
     const { items, total } = getCartSummary();
-    els.cartModalTitle.textContent = `Confirm KOT`;
+    const editingOrder = getEditingOrder();
+    els.cartModalTitle.textContent = editingOrder
+      ? `Edit ${editingOrder.kotNumber || editingOrder.orderCode}`
+      : 'Confirm KOT';
+    els.submitKotBtn.textContent = editingOrder ? 'Save KOT Changes' : 'Generate & Send KOT';
     els.cartModalSub.textContent = displayTableLabel(currentTable, currentSeat);
     els.cartItemsList.innerHTML =
       items.length === 0
@@ -576,6 +611,7 @@
     currentTable = table;
     currentSeat = normSeat(seat);
     view = 'order';
+    editingOrderId = null;
     cart.clear();
     els.orderNote.value = '';
     els.screenTables.classList.add('hidden');
@@ -586,10 +622,36 @@
 
   function backToTables() {
     view = 'tables';
+    editingOrderId = null;
     cart.clear();
     els.cartModal.classList.add('hidden');
     els.screenTableOrder.classList.add('hidden');
     els.screenTables.classList.remove('hidden');
+    renderAll();
+  }
+
+  function startEditingOrder(orderId) {
+    const o = orders.find((x) => x.id === orderId);
+    if (!o) return;
+    if (getSeatStats(o.table, o.seat).billReq) {
+      return toast('Revoke the bill request first to edit a KOT.', 'warning', 3500);
+    }
+    editingOrderId = o.id;
+    currentTable = o.table;
+    currentSeat = normSeat(o.seat);
+    cart = new Map();
+    for (const it of o.items) cart.set(it.itemId, it.qty);
+    els.orderNote.value = o.note || '';
+    renderAll();
+    renderCartModal();
+    els.cartModal.classList.remove('hidden');
+  }
+
+  function stopEditingOrder() {
+    editingOrderId = null;
+    cart.clear();
+    els.orderNote.value = '';
+    els.cartModal.classList.add('hidden');
     renderAll();
   }
 
@@ -627,22 +689,35 @@
 
     els.submitKotBtn.disabled = true;
     try {
-      const created = await api('/api/orders', {
-        method: 'POST',
-        body: JSON.stringify({
-          table: currentTable,
-          seat: currentSeat,
-          source: 'waiter',
-          waiterName: 'Waiter',
-          autoAccept: true,
-          items: items.map((i) => ({ itemId: i.itemId, qty: i.qty })),
-          note: els.orderNote.value.trim()
-        })
-      });
-      toast(`${created.kotNumber} sent for ${displayTableLabel(currentTable, currentSeat)}!`, 'success', 3500);
-      cart.clear();
-      els.orderNote.value = '';
-      els.cartModal.classList.add('hidden');
+      if (editingOrderId) {
+        const updated = await api(`/api/orders/${encodeURIComponent(editingOrderId)}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            byWaiter: true,
+            items: items.map((i) => ({ itemId: i.itemId, qty: i.qty })),
+            note: els.orderNote.value.trim()
+          })
+        });
+        toast(`${updated.kotNumber || updated.orderCode} updated!`, 'success', 3500);
+        stopEditingOrder();
+      } else {
+        const created = await api('/api/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            table: currentTable,
+            seat: currentSeat,
+            source: 'waiter',
+            waiterName: 'Waiter',
+            autoAccept: true,
+            items: items.map((i) => ({ itemId: i.itemId, qty: i.qty })),
+            note: els.orderNote.value.trim()
+          })
+        });
+        toast(`${created.kotNumber} sent for ${displayTableLabel(currentTable, currentSeat)}!`, 'success', 3500);
+        cart.clear();
+        els.orderNote.value = '';
+        els.cartModal.classList.add('hidden');
+      }
       await loadOrdersAndBills();
     } catch (err) {
       toast(err.message, 'error', 4200);
@@ -775,6 +850,9 @@
   });
 
   els.tableKotCard.addEventListener('click', async (e) => {
+    const editBtn = e.target.closest('button[data-edit-id]');
+    if (editBtn) return startEditingOrder(editBtn.dataset.editId);
+
     const serveBtn = e.target.closest('button[data-serve-id]');
     if (serveBtn) {
       serveBtn.disabled = true;
@@ -909,12 +987,17 @@
     updateQty(btn.dataset.id, btn.dataset.modalAction === 'inc' ? 1 : -1);
   });
   els.clearCartBtn.addEventListener('click', () => {
-    cart.clear();
-    els.orderNote.value = '';
-    els.cartModal.classList.add('hidden');
-    renderMenu();
-    renderCartBar();
+    if (editingOrderId) {
+      stopEditingOrder();
+    } else {
+      cart.clear();
+      els.orderNote.value = '';
+      els.cartModal.classList.add('hidden');
+      renderMenu();
+      renderCartBar();
+    }
   });
+  els.cancelEditBtn.addEventListener('click', stopEditingOrder);
   els.submitKotBtn.addEventListener('click', sendKot);
 
   // Init

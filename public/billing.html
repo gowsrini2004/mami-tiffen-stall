@@ -135,6 +135,44 @@
     <section id="tables-container" class="tables-grid"></section>
   </main>
 
+  <!-- Edit KOT Modal (Biller can edit any unbilled KOT before billing) -->
+  <div id="edit-kot-modal" class="modal-backdrop centered hidden">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="margin:0;" id="edit-kot-title">Edit KOT</h2>
+          <div class="muted" style="font-size:0.8rem;" id="edit-kot-sub"></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="close-edit-kot-btn">✕</button>
+      </div>
+
+      <div id="edit-kot-items"></div>
+
+      <div class="field" style="margin-top:0.75rem;">
+        <label for="edit-kot-add-select">Add item to this KOT</label>
+        <div style="display:flex;gap:0.45rem;">
+          <select id="edit-kot-add-select" class="select"></select>
+          <button type="button" class="btn btn-sm btn-primary" id="edit-kot-add-btn">+ Add</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:0.65rem;">
+        <label for="edit-kot-note">Note (optional)</label>
+        <input type="text" id="edit-kot-note" class="input" placeholder="e.g., Less spicy, crisp roast" />
+      </div>
+
+      <div class="order-total-row" style="margin-top:0.8rem;padding-top:0.6rem;border-top:1px solid var(--border);">
+        <span>Updated Total</span>
+        <span id="edit-kot-total">₹0</span>
+      </div>
+
+      <div style="display:flex;gap:0.5rem;margin-top:0.85rem;">
+        <button type="button" class="btn" id="cancel-edit-kot-btn">Cancel</button>
+        <button type="button" class="btn btn-success btn-block" id="save-edit-kot-btn">Save KOT Changes</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/js/common.js"></script>
   <script src="/js/billing.js"></script>
 </body>

@@ -1543,14 +1543,32 @@ async function handleApi(req, res, url) {
     }
 
     if (method === 'PUT') {
-      if (order.status !== 'pending') {
+      const body = await readJsonBody(req);
+      const seatKey = makeSeatKey(order.table, order.seat);
+      if (order.status === 'billed' || order.status === 'cancelled') {
         return sendError(
           res,
           409,
-          `Order is locked (${order.kotNumber ? order.kotNumber + ' generated' : order.status}). It cannot be edited after acceptance.`
+          `Order cannot be edited (status: ${order.status}).`
         );
       }
-      const body = await readJsonBody(req);
+      if (order.status !== 'pending') {
+        if (db.billRequests[seatKey]) {
+          return sendError(
+            res,
+            409,
+            'Bill is requested for this table/seat. Revoke the bill request first to edit a KOT.'
+          );
+        }
+        const allowedByWaiterOrAdmin = body.byWaiter === true || isPinValid(req);
+        if (!allowedByWaiterOrAdmin) {
+          return sendError(
+            res,
+            409,
+            `Order is locked (${order.kotNumber ? order.kotNumber + ' generated' : order.status}). It cannot be edited after acceptance.`
+          );
+        }
+      }
       const built = buildOrderItems(body.items, order.items);
       if (built.error) return sendError(res, 400, built.error);
 
@@ -1560,6 +1578,7 @@ async function handleApi(req, res, url) {
         order.note = String(body.note).trim().slice(0, 300);
       }
       order.editCount = (order.editCount || 0) + 1;
+      order.editedBy = body.byWaiter ? 'waiter' : isPinValid(req) ? 'counter' : 'customer';
       order.updatedAt = new Date().toISOString();
       saveDb();
       broadcast('order_updated', order);

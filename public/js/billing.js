@@ -16,9 +16,12 @@
   } catch {}
 
   let orders = [];
+  let menuItems = [];
   let billRequests = {};
   let waiterCall = null;
   let activeTab = 'all';
+  let editingOrder = null;
+  let editDraft = new Map(); // itemId -> { itemId, name, nameTa, price, qty }
   let audioCtx = null;
   let repeatTimer = null;
 
@@ -56,7 +59,18 @@
     tcServed: document.getElementById('tc-served'),
     tcCleared: document.getElementById('tc-cleared'),
     refreshBtn: document.getElementById('refresh-btn'),
-    tablesContainer: document.getElementById('tables-container')
+    tablesContainer: document.getElementById('tables-container'),
+    editKotModal: document.getElementById('edit-kot-modal'),
+    editKotTitle: document.getElementById('edit-kot-title'),
+    editKotSub: document.getElementById('edit-kot-sub'),
+    closeEditKotBtn: document.getElementById('close-edit-kot-btn'),
+    editKotItems: document.getElementById('edit-kot-items'),
+    editKotAddSelect: document.getElementById('edit-kot-add-select'),
+    editKotAddBtn: document.getElementById('edit-kot-add-btn'),
+    editKotNote: document.getElementById('edit-kot-note'),
+    editKotTotal: document.getElementById('edit-kot-total'),
+    cancelEditKotBtn: document.getElementById('cancel-edit-kot-btn'),
+    saveEditKotBtn: document.getElementById('save-edit-kot-btn')
   };
 
   function savePrefs() {
@@ -519,6 +533,7 @@
               actionHtml = `
                 <div style="display:flex;gap:0.4rem;margin-top:0.45rem;">
                   <button class="btn btn-primary btn-sm" style="flex:1;" data-action="accept" data-id="${escapeHtml(o.id)}">✓ Accept KOT</button>
+                  <button class="btn btn-sm" data-action="edit" data-id="${escapeHtml(o.id)}">Edit</button>
                   <button class="btn btn-danger btn-sm" data-action="cancel" data-id="${escapeHtml(o.id)}">Cancel</button>
                 </div>
               `;
@@ -526,7 +541,14 @@
               actionHtml = `
                 <div style="display:flex;gap:0.4rem;margin-top:0.45rem;">
                   <button class="btn btn-success btn-sm" style="flex:1;" data-action="serve" data-id="${escapeHtml(o.id)}">✓ Mark as Served</button>
-                  <button class="btn btn-danger btn-sm" data-action="cancel" data-id="${escapeHtml(o.id)}">Cancel</button>
+                  ${!g.billRequest ? `<button class="btn btn-sm" data-action="edit" data-id="${escapeHtml(o.id)}">Edit</button>` : ''}
+                  ${!g.billRequest ? `<button class="btn btn-danger btn-sm" data-action="cancel" data-id="${escapeHtml(o.id)}">Cancel</button>` : ''}
+                </div>
+              `;
+            } else if (!g.billRequest) {
+              actionHtml = `
+                <div style="display:flex;gap:0.4rem;margin-top:0.45rem;">
+                  <button class="btn btn-sm btn-block" data-action="edit" data-id="${escapeHtml(o.id)}">✏️ Edit KOT</button>
                 </div>
               `;
             }
@@ -704,10 +726,122 @@
     }
   });
 
+  function renderEditKotModal() {
+    const list = [...editDraft.values()];
+    const total = list.reduce((s, it) => s + it.price * it.qty, 0);
+    if (list.length === 0) {
+      els.editKotItems.innerHTML = `<div class="empty-state" style="padding:1rem;">No items left. Add at least one item or cancel this KOT.</div>`;
+    } else {
+      els.editKotItems.innerHTML = list
+        .map(
+          (it) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.55rem;padding:0.45rem 0;border-bottom:1px dashed var(--border);">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:0.9rem;">${escapeHtml(it.name)}</div>
+                <div class="tamil" style="font-size:0.78rem;">${escapeHtml(it.nameTa)}</div>
+              </div>
+              <div class="stepper" style="min-width:80px;height:30px;">
+                <button type="button" style="height:30px;" data-ek-action="dec" data-id="${escapeHtml(it.itemId)}">−</button>
+                <span style="font-size:0.84rem;">${it.qty}</span>
+                <button type="button" style="height:30px;" data-ek-action="inc" data-id="${escapeHtml(it.itemId)}">+</button>
+              </div>
+              <div style="font-weight:800;min-width:54px;text-align:right;font-size:0.88rem;">${formatCurrency(it.price * it.qty)}</div>
+            </div>
+          `
+        )
+        .join('');
+    }
+    els.editKotTotal.textContent = formatCurrency(total);
+    els.saveEditKotBtn.disabled = list.length === 0;
+  }
+
+  async function openEditKotModal(orderId) {
+    const order = orders.find((o) => o.id === orderId);
+    if (!order) return;
+    if (menuItems.length === 0) {
+      try {
+        menuItems = await api('/api/menu');
+      } catch {}
+    }
+    editingOrder = order;
+    editDraft = new Map();
+    for (const it of order.items) {
+      editDraft.set(it.itemId, {
+        itemId: it.itemId,
+        name: it.name,
+        nameTa: it.nameTa,
+        price: it.price,
+        qty: it.qty
+      });
+    }
+    els.editKotTitle.textContent = `Edit ${order.kotNumber || order.orderCode}`;
+    els.editKotSub.textContent = displayTableLabel(order.table, order.seat);
+    els.editKotNote.value = order.note || '';
+    els.editKotAddSelect.innerHTML = menuItems
+      .filter((m) => m.available)
+      .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} — ${formatCurrency(m.price)}</option>`)
+      .join('');
+    renderEditKotModal();
+    els.editKotModal.classList.remove('hidden');
+  }
+
+  function closeEditKotModal() {
+    editingOrder = null;
+    editDraft.clear();
+    els.editKotModal.classList.add('hidden');
+  }
+
+  els.closeEditKotBtn.addEventListener('click', closeEditKotModal);
+  els.cancelEditKotBtn.addEventListener('click', closeEditKotModal);
+  els.editKotModal.addEventListener('click', (e) => {
+    if (e.target === els.editKotModal) closeEditKotModal();
+    const btn = e.target.closest('button[data-ek-action]');
+    if (!btn) return;
+    const entry = editDraft.get(btn.dataset.id);
+    if (!entry) return;
+    if (btn.dataset.ekAction === 'inc') {
+      entry.qty = Math.min(99, entry.qty + 1);
+    } else {
+      entry.qty -= 1;
+      if (entry.qty <= 0) editDraft.delete(entry.itemId);
+    }
+    renderEditKotModal();
+  });
+  els.editKotAddBtn.addEventListener('click', () => {
+    const id = els.editKotAddSelect.value;
+    const m = menuItems.find((x) => x.id === id);
+    if (!m) return;
+    const existing = editDraft.get(id);
+    if (existing) existing.qty = Math.min(99, existing.qty + 1);
+    else editDraft.set(id, { itemId: m.id, name: m.name, nameTa: m.nameTa, price: m.price, qty: 1 });
+    renderEditKotModal();
+  });
+  els.saveEditKotBtn.addEventListener('click', async () => {
+    if (!editingOrder || editDraft.size === 0) return;
+    els.saveEditKotBtn.disabled = true;
+    try {
+      const updated = await api(`/api/orders/${encodeURIComponent(editingOrder.id)}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          items: [...editDraft.values()].map((i) => ({ itemId: i.itemId, qty: i.qty })),
+          note: els.editKotNote.value.trim()
+        })
+      });
+      toast(`${updated.kotNumber || updated.orderCode} updated!`, 'success');
+      closeEditKotModal();
+      await loadAll();
+    } catch (err) {
+      toast(err.message, 'error', 4200);
+    } finally {
+      els.saveEditKotBtn.disabled = false;
+    }
+  });
+
   els.tablesContainer.addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
     const { action, id, table, seat } = btn.dataset;
+    if (action === 'edit') return openEditKotModal(id);
 
     btn.disabled = true;
     try {

@@ -53,6 +53,15 @@
       <!-- Running KOTs & Bill Request Card -->
       <section id="table-kot-card" class="hidden"></section>
 
+      <!-- Editing KOT Banner -->
+      <section id="editing-banner" class="running-bill-card has-pending hidden" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+        <div>
+          <strong style="color:var(--primary);">Editing <span id="editing-kot-label"></span></strong>
+          <div class="muted" style="font-size:0.78rem;">Change items below, then tap <strong>Save Changes</strong>.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="cancel-edit-btn">Cancel Edit</button>
+      </section>
+
       <!-- Search + Scrollable Category Pills -->
       <div class="sticky-filter-bar" style="top:56px;">
         <div class="search-box">
