@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2026-12-28T16:04:42.188Z",
+  "backedUpAt": "2026-12-31T13:19:29.010Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
     "nextOrderNumber": 2,
-    "nextKotNumber": 1,
+    "nextKotNumber": 2,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -26,989 +26,979 @@
   "menu": [
     {
       "id": "m-36b63381",
-      "category": "Chinese Dishes",
       "name": "Gobi Manchurian Dry",
-      "nameTa": "கோபி மஞ்சூரியன் ட்ரை",
       "price": 180,
+      "nameTa": "கோபி மஞ்சூரியன் ட்ரை",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-3a783368",
-      "category": "Chinese Dishes",
       "name": "Gobi Manchurian Gravy",
-      "nameTa": "கோபி மஞ்சூரியன் கிரேவி",
       "price": 170,
+      "nameTa": "கோபி மஞ்சூரியன் கிரேவி",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-b9bd52f5",
-      "category": "Chinese Dishes",
       "name": "Paneer Manchurian Gravy",
-      "nameTa": "பனீர் மஞ்சூரியன் கிரேவி",
       "price": 190,
+      "nameTa": "பனீர் மஞ்சூரியன் கிரேவி",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-77d1f28b",
-      "category": "Chinese Dishes",
       "name": "Paneer Manchurian Dry",
-      "nameTa": "பனீர் மஞ்சூரியன் ட்ரை",
       "price": 200,
+      "nameTa": "பனீர் மஞ்சூரியன் ட்ரை",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-f8742adb",
-      "category": "Chinese Dishes",
       "name": "Chilli Paneer Gravy",
-      "nameTa": "சில்லி பனீர் கிரேவி",
       "price": 200,
+      "nameTa": "சில்லி பனீர் கிரேவி",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-7986d4c5",
-      "category": "Chinese Dishes",
       "name": "Chilli Paneer Dry",
-      "nameTa": "சில்லி பனீர் ட்ரை",
       "price": 210,
+      "nameTa": "சில்லி பனீர் ட்ரை",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-c07d3e41",
-      "category": "Chinese Dishes",
       "name": "Chilli Baby Corn Gravy",
-      "nameTa": "சில்லி பேபி கார்ன் கிரேவி",
       "price": 170,
+      "nameTa": "சில்லி பேபி கார்ன் கிரேவி",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-bce10972",
-      "category": "Chinese Dishes",
       "name": "Chilli Baby Corn Dry",
-      "nameTa": "சில்லி பேபி கார்ன் ட்ரை",
       "price": 180,
+      "nameTa": "சில்லி பேபி கார்ன் ட்ரை",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-fdcc717c",
-      "category": "Chinese Dishes",
       "name": "Crispy Baby Corn",
-      "nameTa": "கிரிஸ்பி பேபி கார்ன்",
       "price": 180,
+      "nameTa": "கிரிஸ்பி பேபி கார்ன்",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-488eb8ac",
-      "category": "Chinese Dishes",
       "name": "Baby Corn Manchurian Gravy",
-      "nameTa": "பேபி கார்ன் மஞ்சூரியன் கிரேவி",
       "price": 190,
+      "nameTa": "பேபி கார்ன் மஞ்சூரியன் கிரேவி",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-042a9134",
-      "category": "Chinese Dishes",
       "name": "Baby Corn Manchurian Dry",
-      "nameTa": "பேபி கார்ன் மஞ்சூரியன் ட்ரை",
       "price": 180,
+      "nameTa": "பேபி கார்ன் மஞ்சூரியன் ட்ரை",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-dc6abe3f",
-      "category": "Chinese Dishes",
       "name": "Paneer Mushroom Masala",
-      "nameTa": "பனீர் மஷ்ரூம் மசாலா",
       "price": 210,
+      "nameTa": "பனீர் மஷ்ரூம் மசாலா",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-44b7d314",
-      "category": "Chinese Dishes",
       "name": "Kadai Mushroom",
-      "nameTa": "கடாய் மஷ்ரூம்",
       "price": 200,
+      "nameTa": "கடாய் மஷ்ரூம்",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-6fad1a57",
-      "category": "Chinese Dishes",
       "name": "Mushroom Manchurian Dry",
-      "nameTa": "மஷ்ரூம் மஞ்சூரியன் ட்ரை",
       "price": 190,
+      "nameTa": "மஷ்ரூம் மஞ்சூரியன் ட்ரை",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-c5cc152a",
-      "category": "Chinese Dishes",
       "name": "Mushroom Manchurian Gravy",
-      "nameTa": "மஷ்ரூம் மஞ்சூரியன் கிரேவி",
       "price": 180,
+      "nameTa": "மஷ்ரூம் மஞ்சூரியன் கிரேவி",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-5bbd0126",
-      "category": "Chinese Dishes",
       "name": "Chilli Mushroom Dry",
-      "nameTa": "சில்லி மஷ்ரூம் ட்ரை",
       "price": 200,
+      "nameTa": "சில்லி மஷ்ரூம் ட்ரை",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-73f16150",
-      "category": "Chinese Dishes",
       "name": "Chilli Mushroom Gravy",
-      "nameTa": "சில்லி மஷ்ரூம் கிரேவி",
       "price": 190,
+      "nameTa": "சில்லி மஷ்ரூம் கிரேவி",
+      "category": "Chinese Dishes",
       "available": true
     },
     {
       "id": "m-0ec9e3b6",
-      "category": "Chinese Side Dishes",
       "name": "Paneer Fry",
-      "nameTa": "பனீர் ஃப்ரை",
       "price": 200,
+      "nameTa": "பனீர் ஃப்ரை",
+      "category": "Chinese Side Dishes",
       "available": true
     },
     {
       "id": "m-7a4f4659",
-      "category": "Chinese Side Dishes",
       "name": "Mushroom Fry",
-      "nameTa": "மஷ்ரூம் ஃப்ரை",
       "price": 190,
+      "nameTa": "மஷ்ரூம் ஃப்ரை",
+      "category": "Chinese Side Dishes",
       "available": true
     },
     {
       "id": "m-30dc7021",
-      "category": "Chinese Side Dishes",
       "name": "Paneer Mushroom Fry",
-      "nameTa": "பனீர் மஷ்ரூம் ஃப்ரை",
       "price": 200,
+      "nameTa": "பனீர் மஷ்ரூம் ஃப்ரை",
+      "category": "Chinese Side Dishes",
       "available": true
     },
     {
       "id": "m-ee0f1057",
-      "category": "Chinese Side Dishes",
       "name": "Aloo Gobi Fry",
-      "nameTa": "ஆலு கோபி ஃப்ரை",
       "price": 200,
+      "nameTa": "ஆலு கோபி ஃப்ரை",
+      "category": "Chinese Side Dishes",
       "available": true
     },
     {
       "id": "m-e2e45c37",
-      "category": "Chinese Side Dishes",
       "name": "Baby Corn Fry",
-      "nameTa": "பேபி கார்ன் ஃப்ரை",
       "price": 190,
+      "nameTa": "பேபி கார்ன் ஃப்ரை",
+      "category": "Chinese Side Dishes",
       "available": true
     },
     {
       "id": "m-d4899238",
-      "category": "Dosa Varieties",
       "name": "Kal Dosa (2 Pcs)",
-      "nameTa": "கல் தோசை (2 பீஸ்)",
       "price": 80,
+      "nameTa": "கல் தோசை (2 பீஸ்)",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-575ab22e",
-      "category": "Dosa Varieties",
       "name": "Kal Dosa Vada Curry",
-      "nameTa": "கல் தோசை வடை கறி",
       "price": 100,
+      "nameTa": "கல் தோசை வடை கறி",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-0c404363",
-      "category": "Dosa Varieties",
       "name": "Mushroom Masala Dosa",
-      "nameTa": "மஷ்ரூம் மசாலா தோசை",
       "price": 120,
+      "nameTa": "மஷ்ரூம் மசாலா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-e549267f",
-      "category": "Dosa Varieties",
       "name": "Paneer Dosa",
-      "nameTa": "பனீர் தோசை",
       "price": 120,
+      "nameTa": "பனீர் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-b91d0dcd",
-      "category": "Dosa Varieties",
       "name": "Plain Dosa",
-      "nameTa": "பிளைன் தோசை",
       "price": 80,
+      "nameTa": "பிளைன் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-b2b3af14",
-      "category": "Dosa Varieties",
       "name": "Podi Dosa",
-      "nameTa": "பொடி தோசை",
       "price": 100,
+      "nameTa": "பொடி தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-2ce4ee37",
-      "category": "Dosa Varieties",
       "name": "Ghee Dosa",
-      "nameTa": "நெய் தோசை",
       "price": 100,
+      "nameTa": "நெய் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-fbf5a877",
-      "category": "Dosa Varieties",
       "name": "Ghee Podi Dosa",
-      "nameTa": "நெய் பொடி தோசை",
       "price": 120,
+      "nameTa": "நெய் பொடி தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-ccc3ed33",
-      "category": "Dosa Varieties",
       "name": "Ghee Masala Dosa",
-      "nameTa": "நெய் மசாலா தோசை",
       "price": 120,
+      "nameTa": "நெய் மசாலா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-b60cfb5b",
-      "category": "Dosa Varieties",
       "name": "Ghee Onion Dosa",
-      "nameTa": "நெய் ஆனியன் தோசை",
       "price": 120,
+      "nameTa": "நெய் ஆனியன் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-64729e93",
-      "category": "Dosa Varieties",
       "name": "Podi Masala Dosa",
-      "nameTa": "பொடி மசாலா தோசை",
       "price": 120,
+      "nameTa": "பொடி மசாலா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-9fda5524",
-      "category": "Dosa Varieties",
       "name": "Masala Dosa",
-      "nameTa": "மசாலா தோசை",
       "price": 100,
+      "nameTa": "மசாலா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-b78a8537",
-      "category": "Dosa Varieties",
       "name": "Onion Dosa",
-      "nameTa": "ஆனியன் தோசை",
       "price": 100,
+      "nameTa": "ஆனியன் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-5f6f0777",
-      "category": "Dosa Varieties",
       "name": "Onion Uthappam",
-      "nameTa": "ஆனியன் ஊத்தப்பம்",
       "price": 100,
+      "nameTa": "ஆனியன் ஊத்தப்பம்",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-624368cf",
-      "category": "Dosa Varieties",
       "name": "Onion Podi Uthappam",
-      "nameTa": "ஆனியன் பொடி ஊத்தப்பம்",
       "price": 110,
+      "nameTa": "ஆனியன் பொடி ஊத்தப்பம்",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-673d052a",
-      "category": "Dosa Varieties",
       "name": "Tomato Uthappam",
-      "nameTa": "டொமேட்டோ ஊத்தப்பம்",
       "price": 100,
+      "nameTa": "டொமேட்டோ ஊத்தப்பம்",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-40aacc46",
-      "category": "Dosa Varieties",
       "name": "Adai Avial",
-      "nameTa": "அடை அவியல்",
       "price": 90,
+      "nameTa": "அடை அவியல்",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-206327fd",
-      "category": "Dosa Varieties",
       "name": "Rava Dosa",
-      "nameTa": "ரவா தோசை",
       "price": 90,
+      "nameTa": "ரவா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-b034a58b",
-      "category": "Dosa Varieties",
       "name": "Onion Rava",
-      "nameTa": "ஆனியன் ரவா",
       "price": 100,
+      "nameTa": "ஆனியன் ரவா",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-10f18f2b",
-      "category": "Dosa Varieties",
       "name": "Ghee Rava",
-      "nameTa": "நெய் ரவா",
       "price": 100,
+      "nameTa": "நெய் ரவா",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-933e03b1",
-      "category": "Dosa Varieties",
       "name": "Ghee Onion Rava",
-      "nameTa": "நெய் ஆனியன் ரவா",
       "price": 110,
+      "nameTa": "நெய் ஆனியன் ரவா",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-a74cb92d",
-      "category": "Dosa Varieties",
       "name": "Onion Rava Masala Dosa",
-      "nameTa": "ஆனியன் ரவா மசாலா தோசை",
       "price": 120,
+      "nameTa": "ஆனியன் ரவா மசாலா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-669b14bd",
-      "category": "Dosa Varieties",
       "name": "Ghee Onion Rava Masala Dosa",
-      "nameTa": "நெய் ஆனியன் ரவா மசாலா தோசை",
       "price": 130,
+      "nameTa": "நெய் ஆனியன் ரவா மசாலா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-24f7884c",
-      "category": "Dosa Varieties",
       "name": "Rava Masala Dosa",
-      "nameTa": "ரவா மசாலா தோசை",
       "price": 120,
+      "nameTa": "ரவா மசாலா தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-a66a76a5",
-      "category": "Dosa Varieties",
       "name": "Millet Dosa",
-      "nameTa": "மில்லெட் தோசை",
       "price": 150,
+      "nameTa": "மில்லெட் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-609542e4",
-      "category": "Dosa Varieties",
       "name": "Mushroom Cheese Dosa",
-      "nameTa": "மஷ்ரூம் சீஸ் தோசை",
       "price": 220,
+      "nameTa": "மஷ்ரூம் சீஸ் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-47b1583a",
-      "category": "Dosa Varieties",
       "name": "Paneer Cheese Dosa",
-      "nameTa": "பனீர் சீஸ் தோசை",
       "price": 220,
+      "nameTa": "பனீர் சீஸ் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-09a3b526",
-      "category": "Dosa Varieties",
       "name": "Gobi Cheese Dosa",
-      "nameTa": "கோபி சீஸ் தோசை",
       "price": 220,
+      "nameTa": "கோபி சீஸ் தோசை",
+      "category": "Dosa Varieties",
       "available": true
     },
     {
       "id": "m-538587a9",
-      "category": "Milk Items",
       "name": "Horlicks",
-      "nameTa": "ஹார்லிக்ஸ்",
       "price": 50,
+      "nameTa": "ஹார்லிக்ஸ்",
+      "category": "Milk Items",
       "available": true
     },
     {
       "id": "m-0a54ee71",
-      "category": "Milk Items",
       "name": "Boost",
-      "nameTa": "பூஸ்ட்",
       "price": 50,
+      "nameTa": "பூஸ்ட்",
+      "category": "Milk Items",
       "available": true
     },
     {
       "id": "m-7dd7833f",
-      "category": "Milk Items",
       "name": "Filter Coffee",
-      "nameTa": "ஃபில்டர் காபி",
       "price": 40,
+      "nameTa": "ஃபில்டர் காபி",
+      "category": "Milk Items",
       "available": true
     },
     {
       "id": "m-56da6ed4",
-      "category": "Milk Items",
       "name": "Tea",
-      "nameTa": "டீ",
       "price": 40,
+      "nameTa": "டீ",
+      "category": "Milk Items",
       "available": true
     },
     {
       "id": "m-8830c725",
-      "category": "Milk Items",
       "name": "Milk",
-      "nameTa": "பால்",
       "price": 45,
+      "nameTa": "பால்",
+      "category": "Milk Items",
       "available": true
     },
     {
       "id": "m-56b153fb",
-      "category": "Naan & Roti",
       "name": "Naan (1 Pc)",
-      "nameTa": "நான் (1 பீஸ்)",
       "price": 60,
+      "nameTa": "நான் (1 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-8bcd8848",
-      "category": "Naan & Roti",
       "name": "Butter Naan (1 Pc)",
-      "nameTa": "பட்டர் நான் (1 பீஸ்)",
       "price": 65,
+      "nameTa": "பட்டர் நான் (1 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-edfc1b1e",
-      "category": "Naan & Roti",
       "name": "Roti (1 Pc)",
-      "nameTa": "ரொட்டி (1 பீஸ்)",
       "price": 60,
+      "nameTa": "ரொட்டி (1 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-883c7088",
-      "category": "Naan & Roti",
       "name": "Butter Roti (1 Pc)",
-      "nameTa": "பட்டர் ரொட்டி (1 பீஸ்)",
       "price": 60,
+      "nameTa": "பட்டர் ரொட்டி (1 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-e5534f8e",
-      "category": "Naan & Roti",
       "name": "Phulka (2 Pcs)",
-      "nameTa": "புல்கா (2 பீஸ்)",
       "price": 50,
+      "nameTa": "புல்கா (2 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-05480052",
-      "category": "Naan & Roti",
       "name": "Butter Phulka (2 Pcs)",
-      "nameTa": "பட்டர் புல்கா (2 பீஸ்)",
       "price": 60,
+      "nameTa": "பட்டர் புல்கா (2 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-573d81f4",
-      "category": "Naan & Roti",
       "name": "Garlic Naan (1 Pc)",
-      "nameTa": "கார்லிக் நான் (1 பீஸ்)",
       "price": 70,
+      "nameTa": "கார்லிக் நான் (1 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-88ca3327",
-      "category": "Naan & Roti",
       "name": "Aloo Paratha (1 Pc)",
-      "nameTa": "ஆலு பரோட்டா (1 பீஸ்)",
       "price": 100,
+      "nameTa": "ஆலு பரோட்டா (1 பீஸ்)",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-dcfd4d8a",
-      "category": "Naan & Roti",
       "name": "Chilli Parotta",
-      "nameTa": "சில்லி பரோட்டா",
       "price": 170,
+      "nameTa": "சில்லி பரோட்டா",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-a195a4a4",
-      "category": "Naan & Roti",
       "name": "Chilli Idly",
-      "nameTa": "சில்லி இட்லி",
       "price": 160,
+      "nameTa": "சில்லி இட்லி",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-41a79672",
-      "category": "Naan & Roti",
       "name": "Mix Veg Parotta",
-      "nameTa": "மிக்ஸ் வெஜ் பரோட்டா",
       "price": 160,
+      "nameTa": "மிக்ஸ் வெஜ் பரோட்டா",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-9696ac53",
-      "category": "Naan & Roti",
       "name": "Kalima Idly",
-      "nameTa": "காளிமா இட்லி",
       "price": 160,
+      "nameTa": "காளிமா இட்லி",
+      "category": "Naan & Roti",
       "available": true
     },
     {
       "id": "m-e686a616",
-      "category": "Noodles",
       "name": "Veg Noodles",
-      "nameTa": "வெஜ் நூடுல்ஸ்",
       "price": 170,
+      "nameTa": "வெஜ் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-445858ae",
-      "category": "Noodles",
       "name": "Schezwan Noodles",
-      "nameTa": "ஷெஸ்வான் நூடுல்ஸ்",
       "price": 180,
+      "nameTa": "ஷெஸ்வான் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-39d196cc",
-      "category": "Noodles",
       "name": "Gobi Noodles",
-      "nameTa": "கோபி நூடுல்ஸ்",
       "price": 180,
+      "nameTa": "கோபி நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-e445a958",
-      "category": "Noodles",
       "name": "Schezwan Gobi Noodles",
-      "nameTa": "ஷெஸ்வான் கோபி நூடுல்ஸ்",
       "price": 200,
+      "nameTa": "ஷெஸ்வான் கோபி நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-6482ab77",
-      "category": "Noodles",
       "name": "Paneer Noodles",
-      "nameTa": "பனீர் நூடுல்ஸ்",
       "price": 190,
+      "nameTa": "பனீர் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-3411f233",
-      "category": "Noodles",
       "name": "Schezwan Paneer Noodles",
-      "nameTa": "ஷெஸ்வான் பனீர் நூடுல்ஸ்",
       "price": 210,
+      "nameTa": "ஷெஸ்வான் பனீர் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-defa540d",
-      "category": "Noodles",
       "name": "Mushroom Noodles",
-      "nameTa": "மஷ்ரூம் நூடுல்ஸ்",
       "price": 200,
+      "nameTa": "மஷ்ரூம் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-7443bdc7",
-      "category": "Noodles",
       "name": "Schezwan Mushroom Noodles",
-      "nameTa": "ஷெஸ்வான் மஷ்ரூம் நூடுல்ஸ்",
       "price": 200,
+      "nameTa": "ஷெஸ்வான் மஷ்ரூம் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-450efc5a",
-      "category": "Noodles",
       "name": "Mixed Noodles",
-      "nameTa": "மிக்ஸ்ட் நூடுல்ஸ்",
       "price": 210,
+      "nameTa": "மிக்ஸ்ட் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-05628908",
-      "category": "Noodles",
       "name": "Schezwan Mixed Noodles",
-      "nameTa": "ஷெஸ்வான் மிக்ஸ்ட் நூடுல்ஸ்",
       "price": 210,
+      "nameTa": "ஷெஸ்வான் மிக்ஸ்ட் நூடுல்ஸ்",
+      "category": "Noodles",
       "available": true
     },
     {
       "id": "m-1d9e057b",
-      "category": "North Indian Side Dishes",
       "name": "Paneer Butter Masala",
-      "nameTa": "பனீர் பட்டர் மசாலா",
       "price": 190,
+      "nameTa": "பனீர் பட்டர் மசாலா",
+      "category": "North Indian Side Dishes",
       "available": true
     },
     {
       "id": "m-7cd90740",
-      "category": "North Indian Side Dishes",
       "name": "Kadai Paneer",
-      "nameTa": "கடாய் பனீர்",
       "price": 190,
+      "nameTa": "கடாய் பனீர்",
+      "category": "North Indian Side Dishes",
       "available": true
     },
     {
       "id": "m-ffcb1644",
-      "category": "North Indian Side Dishes",
       "name": "Aloo Gobi Masala",
-      "nameTa": "ஆலு கோபி மசாலா",
       "price": 180,
+      "nameTa": "ஆலு கோபி மசாலா",
+      "category": "North Indian Side Dishes",
       "available": true
     },
     {
       "id": "m-d0c4afa5",
-      "category": "North Indian Side Dishes",
       "name": "Kadai Subji",
-      "nameTa": "கடாய் சப்ஜி",
       "price": 190,
+      "nameTa": "கடாய் சப்ஜி",
+      "category": "North Indian Side Dishes",
       "available": true
     },
     {
       "id": "m-2bb946af",
-      "category": "North Indian Soup",
       "name": "Pepper Dhaniya Soup",
-      "nameTa": "பெப்பர் தனியா சூப்",
       "price": 100,
+      "nameTa": "பெப்பர் தனியா சூப்",
+      "category": "North Indian Soup",
       "available": true
     },
     {
       "id": "m-bbcc4b2f",
-      "category": "North Indian Soup",
       "name": "Veg Soup",
-      "nameTa": "வெஜ் சூப்",
       "price": 100,
+      "nameTa": "வெஜ் சூப்",
+      "category": "North Indian Soup",
       "available": true
     },
     {
       "id": "m-205e2d06",
-      "category": "North Indian Soup",
       "name": "Tomato Soup",
-      "nameTa": "டொமேட்டோ சூப்",
       "price": 100,
+      "nameTa": "டொமேட்டோ சூப்",
+      "category": "North Indian Soup",
       "available": true
     },
     {
       "id": "m-1e19b7e0",
-      "category": "North Indian Soup",
       "name": "Mushroom Soup",
-      "nameTa": "மஷ்ரூம் சூப்",
       "price": 100,
+      "nameTa": "மஷ்ரூம் சூப்",
+      "category": "North Indian Soup",
       "available": true
     },
     {
       "id": "m-35f11b20",
-      "category": "North Indian Soup",
       "name": "Sweet Corn Soup",
-      "nameTa": "ஸ்வீட் கார்ன் சூப்",
       "price": 100,
+      "nameTa": "ஸ்வீட் கார்ன் சூப்",
+      "category": "North Indian Soup",
       "available": true
     },
     {
       "id": "m-ee4a7840",
-      "category": "Rice Bowl",
       "name": "Veg Dum Biryani",
-      "nameTa": "வெஜ் டம் பிரியாணி",
       "price": 130,
+      "nameTa": "வெஜ் டம் பிரியாணி",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-deb47370",
-      "category": "Rice Bowl",
       "name": "Paneer Biryani",
-      "nameTa": "பனீர் பிரியாணி",
       "price": 160,
+      "nameTa": "பனீர் பிரியாணி",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-7695e05c",
-      "category": "Rice Bowl",
       "name": "Mushroom Biryani",
-      "nameTa": "மஷ்ரூம் பிரியாணி",
       "price": 150,
+      "nameTa": "மஷ்ரூம் பிரியாணி",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-54ea5b9c",
-      "category": "Rice Bowl",
       "name": "Veg Fried Rice",
-      "nameTa": "வெஜ் ஃப்ரைட் ரைஸ்",
       "price": 160,
+      "nameTa": "வெஜ் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-fcc2d5d5",
-      "category": "Rice Bowl",
       "name": "Schezwan Fried Rice",
-      "nameTa": "ஷெஸ்வான் ஃப்ரைட் ரைஸ்",
       "price": 170,
+      "nameTa": "ஷெஸ்வான் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-9bf1d834",
-      "category": "Rice Bowl",
       "name": "Garlic Fried Rice",
-      "nameTa": "கார்லிக் ஃப்ரைட் ரைஸ்",
       "price": 190,
+      "nameTa": "கார்லிக் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-130b2741",
-      "category": "Rice Bowl",
       "name": "Gobi Fried Rice",
-      "nameTa": "கோபி ஃப்ரைட் ரைஸ்",
       "price": 170,
+      "nameTa": "கோபி ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-47cfc2cf",
-      "category": "Rice Bowl",
       "name": "Schezwan Gobi Fried Rice",
-      "nameTa": "ஷெஸ்வான் கோபி ஃப்ரைட் ரைஸ்",
       "price": 180,
+      "nameTa": "ஷெஸ்வான் கோபி ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-9b689930",
-      "category": "Rice Bowl",
       "name": "Paneer Fried Rice",
-      "nameTa": "பனீர் ஃப்ரைட் ரைஸ்",
       "price": 190,
+      "nameTa": "பனீர் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-3657c823",
-      "category": "Rice Bowl",
       "name": "Schezwan Paneer Fried Rice",
-      "nameTa": "ஷெஸ்வான் பனீர் ஃப்ரைட் ரைஸ்",
       "price": 200,
+      "nameTa": "ஷெஸ்வான் பனீர் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-ed4cce31",
-      "category": "Rice Bowl",
       "name": "Mushroom Schezwan Fried Rice",
-      "nameTa": "மஷ்ரூம் ஷெஸ்வான் ஃப்ரைட் ரைஸ்",
       "price": 200,
+      "nameTa": "மஷ்ரூம் ஷெஸ்வான் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-815717d5",
-      "category": "Rice Bowl",
       "name": "Mushroom Fried Rice",
-      "nameTa": "மஷ்ரூம் ஃப்ரைட் ரைஸ்",
       "price": 190,
+      "nameTa": "மஷ்ரூம் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-04859daf",
-      "category": "Rice Bowl",
       "name": "Mixed Fried Rice",
-      "nameTa": "மிக்ஸ்ட் ஃப்ரைட் ரைஸ்",
       "price": 220,
+      "nameTa": "மிக்ஸ்ட் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-404e70ab",
-      "category": "Rice Bowl",
       "name": "Schezwan Mixed Fried Rice",
-      "nameTa": "ஷெஸ்வான் மிக்ஸ்ட் ஃப்ரைட் ரைஸ்",
       "price": 230,
+      "nameTa": "ஷெஸ்வான் மிக்ஸ்ட் ஃப்ரைட் ரைஸ்",
+      "category": "Rice Bowl",
       "available": true
     },
     {
       "id": "m-a06e792d",
-      "category": "Side Dish",
       "name": "Vada Curry",
-      "nameTa": "வடைக் கறி",
       "price": 60,
+      "nameTa": "வடைக் கறி",
+      "category": "Side Dish",
       "available": true
     },
     {
       "id": "m-e92996c6",
-      "category": "Snacks",
       "name": "Bonda (2 Pcs)",
-      "nameTa": "போண்டா (2 பீஸ்)",
       "price": 45,
+      "nameTa": "போண்டா (2 பீஸ்)",
+      "category": "Snacks",
       "available": true
     },
     {
       "id": "m-96abe0b3",
-      "category": "Snacks",
       "name": "Potato Bonda (2 Pcs)",
-      "nameTa": "உருளைக்கிழங்கு போண்டா (2 பீஸ்)",
       "price": 50,
+      "nameTa": "உருளைக்கிழங்கு போண்டா (2 பீஸ்)",
+      "category": "Snacks",
       "available": true
     },
     {
       "id": "m-420b307a",
-      "category": "Snacks",
       "name": "Masala Vadai (2 Pcs)",
-      "nameTa": "மசாலா வடை (2 பீஸ்)",
       "price": 40,
+      "nameTa": "மசாலா வடை (2 பீஸ்)",
+      "category": "Snacks",
       "available": true
     },
     {
       "id": "m-7bfc04e7",
-      "category": "Snacks",
       "name": "Bajji (2 Pcs)",
-      "nameTa": "பஜ்ஜி (2 பீஸ்)",
       "price": 40,
+      "nameTa": "பஜ்ஜி (2 பீஸ்)",
+      "category": "Snacks",
       "available": true
     },
     {
       "id": "m-d84f9ea2",
-      "category": "South Indian",
       "name": "Idly",
-      "nameTa": "இட்லி",
       "price": 45,
+      "nameTa": "இட்லி",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-dc799d94",
-      "category": "South Indian",
       "name": "Kuzhi Paniyaram (3 Pcs)",
-      "nameTa": "குழி பணியாரம் (3 பீஸ்)",
       "price": 50,
+      "nameTa": "குழி பணியாரம் (3 பீஸ்)",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-c7f1812f",
-      "category": "South Indian",
       "name": "Idiyappam (2 Pcs)",
-      "nameTa": "இடியாப்பம் (2 பீஸ்)",
       "price": 50,
+      "nameTa": "இடியாப்பம் (2 பீஸ்)",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-12991ecf",
-      "category": "South Indian",
       "name": "Chapathi (2 Pcs)",
-      "nameTa": "சப்பாத்தி (2 பீஸ்)",
       "price": 75,
+      "nameTa": "சப்பாத்தி (2 பீஸ்)",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-061a9635",
-      "category": "South Indian",
       "name": "Parota (2 Pcs)",
-      "nameTa": "பரோட்டா (2 பீஸ்)",
       "price": 80,
+      "nameTa": "பரோட்டா (2 பீஸ்)",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-a32142a6",
-      "category": "South Indian",
       "name": "Arisi Upma",
-      "nameTa": "அரிசி உப்புமா",
       "price": 70,
+      "nameTa": "அரிசி உப்புமா",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-ff49a1ec",
-      "category": "South Indian",
       "name": "Ghee Mini Idly",
-      "nameTa": "நெய் மினி இட்லி",
       "price": 90,
+      "nameTa": "நெய் மினி இட்லி",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-4c3beed5",
-      "category": "South Indian",
       "name": "Chola Poori",
-      "nameTa": "சோலா பூரி",
       "price": 90,
+      "nameTa": "சோலா பூரி",
+      "category": "South Indian",
       "available": true
     },
     {
       "id": "m-d6d59b00",
-      "category": "Starters",
       "name": "Mushroom 65",
-      "nameTa": "மஷ்ரூம் 65",
       "price": 170,
+      "nameTa": "மஷ்ரூம் 65",
+      "category": "Starters",
       "available": true
     },
     {
       "id": "m-e7faf56f",
-      "category": "Starters",
       "name": "Gobi 65",
-      "nameTa": "கோபி 65",
       "price": 160,
+      "nameTa": "கோபி 65",
+      "category": "Starters",
       "available": true
     },
     {
       "id": "m-86381ffd",
-      "category": "Starters",
       "name": "Paneer 65",
-      "nameTa": "பனீர் 65",
       "price": 180,
+      "nameTa": "பனீர் 65",
+      "category": "Starters",
       "available": true
     },
     {
       "id": "m-e1353f86",
-      "category": "Starters",
       "name": "Fried Gobi",
-      "nameTa": "ஃப்ரைட் கோபி",
       "price": 170,
+      "nameTa": "ஃப்ரைட் கோபி",
+      "category": "Starters",
       "available": true
     },
     {
       "id": "m-562ada7b",
-      "category": "Starters",
       "name": "Fried Mushroom",
-      "nameTa": "ஃப்ரைட் மஷ்ரூம்",
       "price": 180,
+      "nameTa": "ஃப்ரைட் மஷ்ரூம்",
+      "category": "Starters",
       "available": true
     }
   ],
   "orders": [
     {
-      "id": "ord-5644e0fc1b",
+      "id": "ord-ef13e6377a",
       "orderCode": "ORD-001",
       "table": 1,
       "seat": "",
       "seatKey": "1",
-      "status": "cancelled",
-      "kotNumber": null,
-      "source": "customer",
-      "waiterName": "",
+      "status": "accepted",
+      "kotNumber": "KOT-001",
+      "source": "waiter",
+      "waiterName": "Waiter",
       "items": [
         {
-          "itemId": "m-d84f9ea2",
-          "category": "South Indian",
-          "name": "Idly",
-          "nameTa": "இட்லி",
+          "itemId": "m-e92996c6",
+          "category": "Snacks",
+          "name": "Bonda (2 Pcs)",
+          "nameTa": "போண்டா (2 பீஸ்)",
           "price": 45,
-          "qty": 1,
-          "lineTotal": 45
-        },
-        {
-          "itemId": "m-dc799d94",
-          "category": "South Indian",
-          "name": "Kuzhi Paniyaram (3 Pcs)",
-          "nameTa": "குழி பணியாரம் (3 பீஸ்)",
-          "price": 50,
-          "qty": 1,
-          "lineTotal": 50
+          "qty": 3,
+          "lineTotal": 135
         }
       ],
-      "total": 95,
+      "total": 135,
       "note": "",
       "editCount": 0,
-      "createdAt": "2026-12-28T15:52:56.840Z",
-      "updatedAt": "2026-12-28T15:53:00.877Z",
-      "acceptedAt": null,
+      "createdAt": "2026-12-31T13:11:11.978Z",
+      "updatedAt": "2026-12-31T13:11:11.978Z",
+      "acceptedAt": "2026-12-31T13:11:11.978Z",
       "servedAt": null,
-      "billedAt": null,
-      "cancelledBy": "customer"
+      "billedAt": null
     }
   ],
   "billRequests": {}
