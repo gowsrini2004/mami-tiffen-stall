@@ -1000,59 +1000,61 @@
   els.cancelEditBtn.addEventListener('click', stopEditingOrder);
   els.submitKotBtn.addEventListener('click', sendKot);
 
-  // Init
-  Promise.all([
-    api('/api/info').then((info) => {
-      if (info.settings) {
-        restaurantName = info.settings.restaurantName || 'Mami Tiffen Stall';
-        tableCount = Number(info.settings.tableCount) || 10;
-        categoryOrder = Array.isArray(info.settings.categoryOrder) ? info.settings.categoryOrder : [];
-      }
-    }),
-    loadMenu(),
-    loadOrdersAndBills()
-  ]).catch((err) => toast(err.message, 'error'));
-
-  connectEvents(
-    {
-      menu_updated: () => loadMenu(),
-      settings_updated: (s) => {
-        if (!s) return;
-        if (s.restaurantName) restaurantName = s.restaurantName;
-        if (s.tableCount) tableCount = Number(s.tableCount);
-        if (Array.isArray(s.categoryOrder)) categoryOrder = s.categoryOrder;
-        renderAll();
-      },
-      order_created: () => loadOrdersAndBills(),
-      order_updated: () => loadOrdersAndBills(),
-      order_accepted: () => loadOrdersAndBills(),
-      order_served: () => loadOrdersAndBills(),
-      order_cancelled: () => loadOrdersAndBills(),
-      bill_requested: () => { cart.clear(); loadOrdersAndBills(); },
-      bill_revoked: () => loadOrdersAndBills(),
-      bill_reopened: () => loadOrdersAndBills(),
-      table_cleared: (c) => {
-        if (c && c.seat) {
-          localSplitSeats[c.table] = (localSplitSeats[c.table] || []).filter((s) => s !== c.seat);
+  // Init (PIN-gated so customers cannot open /waiter.html by changing the URL)
+  App.ensurePinGate('Waiter Web App').then(() => {
+    Promise.all([
+      api('/api/info').then((info) => {
+        if (info.settings) {
+          restaurantName = info.settings.restaurantName || 'Mami Tiffen Stall';
+          tableCount = Number(info.settings.tableCount) || 10;
+          categoryOrder = Array.isArray(info.settings.categoryOrder) ? info.settings.categoryOrder : [];
         }
-        loadOrdersAndBills();
+      }),
+      loadMenu(),
+      loadOrdersAndBills()
+    ]).catch((err) => toast(err.message, 'error'));
+
+    connectEvents(
+      {
+        menu_updated: () => loadMenu(),
+        settings_updated: (s) => {
+          if (!s) return;
+          if (s.restaurantName) restaurantName = s.restaurantName;
+          if (s.tableCount) tableCount = Number(s.tableCount);
+          if (Array.isArray(s.categoryOrder)) categoryOrder = s.categoryOrder;
+          renderAll();
+        },
+        order_created: () => loadOrdersAndBills(),
+        order_updated: () => loadOrdersAndBills(),
+        order_accepted: () => loadOrdersAndBills(),
+        order_served: () => loadOrdersAndBills(),
+        order_cancelled: () => loadOrdersAndBills(),
+        bill_requested: () => { cart.clear(); loadOrdersAndBills(); },
+        bill_revoked: () => loadOrdersAndBills(),
+        bill_reopened: () => loadOrdersAndBills(),
+        table_cleared: (c) => {
+          if (c && c.seat) {
+            localSplitSeats[c.table] = (localSplitSeats[c.table] || []).filter((s) => s !== c.seat);
+          }
+          loadOrdersAndBills();
+        },
+        day_flushed: () => {
+          localSplitSeats = {};
+          waiterCall = null;
+          loadOrdersAndBills();
+        },
+        waiter_called: (c) => {
+          waiterCall = c && c.active ? c : { active: true, calledAt: new Date().toISOString() };
+          playWaiterRingSound();
+          toast('🔔 Customer rang waiter — check the tables!', 'error', 5000);
+          renderAll();
+        },
+        waiter_acked: () => {
+          waiterCall = null;
+          renderAll();
+        }
       },
-      day_flushed: () => {
-        localSplitSeats = {};
-        waiterCall = null;
-        loadOrdersAndBills();
-      },
-      waiter_called: (c) => {
-        waiterCall = c && c.active ? c : { active: true, calledAt: new Date().toISOString() };
-        playWaiterRingSound();
-        toast('🔔 Customer rang waiter — check the tables!', 'error', 5000);
-        renderAll();
-      },
-      waiter_acked: () => {
-        waiterCall = null;
-        renderAll();
-      }
-    },
-    (connected) => els.liveDot.classList.toggle('offline', !connected)
-  );
+      (connected) => els.liveDot.classList.toggle('offline', !connected)
+    );
+  });
 })();

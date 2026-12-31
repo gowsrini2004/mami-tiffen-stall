@@ -97,12 +97,14 @@
 
   <script src="/js/common.js"></script>
   <script>
-    App.api('/api/info').then((info) => {
-      if (info.settings && info.settings.restaurantName) {
-        document.getElementById('restaurant-name').textContent = info.settings.restaurantName;
-        document.getElementById('hero-title').textContent = info.settings.restaurantName;
-      }
-    }).catch(() => {});
+    App.ensurePinGate('Staff Hub').then(() => {
+      App.api('/api/info').then((info) => {
+        if (info.settings && info.settings.restaurantName) {
+          document.getElementById('restaurant-name').textContent = info.settings.restaurantName;
+          document.getElementById('hero-title').textContent = info.settings.restaurantName;
+        }
+      }).catch(() => {});
+    });
   </script>
 </body>
 </html>

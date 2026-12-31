@@ -92,6 +92,8 @@ window.App = (function () {
       const backdrop = document.createElement('div');
       backdrop.className = 'modal-backdrop centered';
       backdrop.style.zIndex = '500';
+      backdrop.style.background = 'rgba(28, 28, 30, 0.96)';
+      backdrop.style.backdropFilter = 'blur(8px)';
       backdrop.innerHTML = `
         <div class="modal" style="max-width:340px;text-align:center;">
           <div style="font-size:2rem;margin-bottom:0.35rem;">🔒</div>
