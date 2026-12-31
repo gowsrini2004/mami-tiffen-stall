@@ -17,11 +17,10 @@
         </span>
       </a>
       <nav class="nav-links">
-        <button class="btn btn-sm" id="sound-toggle-btn">🔊 Sound ON</button>
-        <button class="btn btn-sm btn-danger" id="flush-day-btn" title="Clear all today's orders and reset KOT-001">🗑️ Flush Day</button>
+        <a class="nav-link active" href="/billing.html">Counter</a>
         <a class="nav-link" href="/waiter.html">Waiter</a>
-        <a class="nav-link active" href="/billing.html">Counter / KOT</a>
-        <a class="nav-link" href="/admin.html">Menu &amp; QRs</a>
+        <a class="nav-link" href="/admin.html">Menu &amp; Settings</a>
+        <a class="nav-link" href="/view-menu.html">Customer Menu</a>
       </nav>
     </div>
   </header>
@@ -68,8 +67,20 @@
       </div>
     </section>
 
-    <!-- Strong Sound Settings Panel -->
-    <section class="sound-panel">
+    <!-- Compact Counter Action Bar (keeps Active Tables above the fold!) -->
+    <section style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+      <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="sound-toggle-btn">🔊 Sound ON</button>
+        <button class="btn btn-sm" id="sound-settings-toggle">⚙️ Alert Sounds ▸</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="refresh-btn">↻ Refresh</button>
+        <button class="btn btn-sm btn-danger" id="flush-day-btn" title="Clear all today's orders and reset KOT-001">🗑️ Flush Day</button>
+      </div>
+    </section>
+
+    <!-- Strong Sound Settings Panel (Collapsible — hidden by default during service) -->
+    <section class="sound-panel hidden" id="sound-settings-panel">
       <div class="sound-grid">
         <div class="field">
           <label for="kot-sound-select">🔔 New Order / KOT Alert Sound</label>
@@ -118,7 +129,6 @@
         <button class="tab-btn" data-tab="served">Served / Ready (<span id="tc-served">0</span>)</button>
         <button class="tab-btn" data-tab="cleared">Cleared Bills (<span id="tc-cleared">0</span>)</button>
       </div>
-      <button class="btn btn-sm" id="refresh-btn">↻ Refresh</button>
     </div>
 
     <!-- Table-Wise Grouped Grid -->

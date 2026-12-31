@@ -26,6 +26,8 @@
     restaurantName: document.getElementById('restaurant-name'),
     liveDot: document.getElementById('live-dot'),
     soundToggleBtn: document.getElementById('sound-toggle-btn'),
+    soundSettingsToggle: document.getElementById('sound-settings-toggle'),
+    soundSettingsPanel: document.getElementById('sound-settings-panel'),
     flushDayBtn: document.getElementById('flush-day-btn'),
     waiterCallBanner: document.getElementById('waiter-call-banner'),
     kotAlertBanner: document.getElementById('kot-alert-banner'),
@@ -653,6 +655,14 @@
     updateRepeatTimer();
     if (prefs.enabled) playSoftUpdate();
   });
+
+  if (els.soundSettingsToggle && els.soundSettingsPanel) {
+    els.soundSettingsToggle.addEventListener('click', () => {
+      const willOpen = els.soundSettingsPanel.classList.contains('hidden');
+      els.soundSettingsPanel.classList.toggle('hidden', !willOpen);
+      els.soundSettingsToggle.textContent = willOpen ? '⚙️ Alert Sounds ▾' : '⚙️ Alert Sounds ▸';
+    });
+  }
 
   els.kotSoundSelect.addEventListener('change', (e) => {
     prefs.kotSound = e.target.value;
