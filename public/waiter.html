@@ -31,17 +31,19 @@
     <!-- Live Ring Waiter Alert Banner (repeats sound until accepted) -->
     <section id="waiter-call-banner" class="hidden" style="margin-bottom:0.75rem;"></section>
 
-    <!-- SCREEN 1: SIMPLE TABLES GRID + NOT AVAILABLE ITEMS -->
+    <!-- SCREEN 1: SIMPLE TABLES GRID + OPEN KOTS + NOT AVAILABLE ITEMS -->
     <section id="screen-tables">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.7rem;flex-wrap:wrap;">
-        <div class="tabs" style="padding:0;margin:0;flex:0 1 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.45rem;margin-bottom:0.7rem;">
+        <div class="tabs" style="padding:0;margin:0;flex:1;min-width:0;">
           <button type="button" class="tab-btn active" id="main-tab-tables">🪑 Tables</button>
-          <button type="button" class="tab-btn" id="main-tab-off">🚫 Not Available (<span id="off-count">0</span>)</button>
+          <button type="button" class="tab-btn" id="main-tab-kots">🍳 Pending (<span id="pending-kot-count">0</span>)</button>
+          <button type="button" class="tab-btn" id="main-tab-off">🚫 Off (<span id="off-count">0</span>)</button>
         </div>
-        <button class="btn btn-sm" id="refresh-btn">↻</button>
+        <button class="btn btn-sm" id="refresh-btn" style="flex-shrink:0;">↻</button>
       </div>
 
       <div id="tables-grid" class="waiter-table-grid"></div>
+      <div id="open-kots-panel" class="hidden"></div>
       <div id="off-items-panel" class="hidden"></div>
     </section>
 

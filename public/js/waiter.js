@@ -35,10 +35,13 @@
     screenTables: document.getElementById('screen-tables'),
     screenTableOrder: document.getElementById('screen-table-order'),
     mainTabTables: document.getElementById('main-tab-tables'),
+    mainTabKots: document.getElementById('main-tab-kots'),
     mainTabOff: document.getElementById('main-tab-off'),
+    pendingKotCount: document.getElementById('pending-kot-count'),
     offCount: document.getElementById('off-count'),
     refreshBtn: document.getElementById('refresh-btn'),
     tablesGrid: document.getElementById('tables-grid'),
+    openKotsPanel: document.getElementById('open-kots-panel'),
     offItemsPanel: document.getElementById('off-items-panel'),
     seatSwitcher: document.getElementById('seat-switcher'),
     tableKotCard: document.getElementById('table-kot-card'),
@@ -153,6 +156,61 @@
   }
 
   // --- Screen 1: Tables Grid ---
+  function renderOpenKotsPanel() {
+    const openKots = orders
+      .filter((o) => o.status === 'pending' || o.status === 'accepted')
+      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+    if (els.pendingKotCount) els.pendingKotCount.textContent = openKots.length;
+
+    if (openKots.length === 0) {
+      els.openKotsPanel.innerHTML = `
+        <div class="empty-state">
+          <strong>All caught up!</strong><br/>
+          No pending or preparing KOTs right now.
+        </div>
+      `;
+      return;
+    }
+
+    els.openKotsPanel.innerHTML = openKots
+      .map((o) => {
+        const isPreparing = o.status === 'accepted';
+        const label = o.kotNumber || o.orderCode;
+        const st = getSeatStats(o.table, o.seat);
+        const tblText = shortTableLabel(o.table, o.seat);
+        const itemsHtml = o.items
+          .map((i) => `<div style="display:flex;justify-content:space-between;gap:0.4rem;padding:0.12rem 0;"><span><strong>${i.qty}×</strong> ${escapeHtml(i.name)} <span class="tamil">(${escapeHtml(i.nameTa)})</span></span><span class="muted">${formatCurrency(i.lineTotal)}</span></div>`)
+          .join('');
+
+        return `
+          <div class="round-box ${o.status === 'pending' ? 'pending' : ''}" style="margin-bottom:0.65rem;padding:0.75rem 0.85rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                <button type="button" class="badge badge-table" style="border:none;cursor:pointer;" data-open-table="${o.table}" data-open-seat="${escapeHtml(normSeat(o.seat))}">${escapeHtml(tblText)}</button>
+                <strong style="font-size:0.9rem;">${escapeHtml(label)}</strong>
+                <span class="muted" style="font-size:0.74rem;">${formatTime(o.createdAt)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.4rem;">
+                <span class="badge ${isPreparing ? 'badge-accepted' : 'badge-pending'}">${isPreparing ? 'Kitchen' : 'Pending'}</span>
+                <strong style="font-size:0.92rem;">${formatCurrency(o.total)}</strong>
+              </div>
+            </div>
+            <div style="font-size:0.84rem;margin-top:0.45rem;padding-top:0.4rem;border-top:1px dashed rgba(0,0,0,0.12);">
+              ${itemsHtml}
+            </div>
+            ${o.note ? `<div class="muted" style="font-size:0.76rem;font-style:italic;margin-top:0.25rem;">Note: ${escapeHtml(o.note)}</div>` : ''}
+            <div style="display:flex;gap:0.45rem;margin-top:0.55rem;">
+              ${isPreparing ? `<button type="button" class="btn btn-success btn-sm" style="flex:1;" data-pk-serve="${escapeHtml(o.id)}">✓ Served</button>` : ''}
+              ${!st.billReq ? `<button type="button" class="btn btn-sm" style="flex:1;" data-pk-edit="${escapeHtml(o.id)}">Edit</button>` : ''}
+              ${!st.billReq ? `<button type="button" class="btn btn-danger btn-sm" data-pk-cancel="${escapeHtml(o.id)}" data-pk-label="${escapeHtml(label)}" data-pk-table="${escapeHtml(displayTableLabel(o.table, o.seat))}">Cancel</button>` : ''}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
   function renderOffItems() {
     const offItems = menuItems.filter((m) => !m.available);
     els.offCount.textContent = offItems.length;
@@ -344,26 +402,34 @@
         const isServed = o.status === 'served';
         const isPreparing = o.status === 'accepted';
         const label = o.kotNumber || o.orderCode;
-        const itemsText = o.items.map((i) => `${i.qty}× ${escapeHtml(i.name)}`).join(', ');
+        const itemsHtml = o.items
+          .map((i) => `<div style="display:flex;justify-content:space-between;gap:0.4rem;padding:0.12rem 0;"><span><strong>${i.qty}×</strong> ${escapeHtml(i.name)}</span><span class="muted">${formatCurrency(i.lineTotal)}</span></div>`)
+          .join('');
         return `
-          <div class="round-box ${o.status === 'pending' ? 'pending' : ''}" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:0.84rem;">
-                <strong>${escapeHtml(label)}</strong>
-                <span class="muted" style="font-size:0.75rem;"> · ${formatTime(o.createdAt)}</span>
-                <span class="badge ${isServed ? 'badge-served' : isPreparing ? 'badge-accepted' : 'badge-pending'}" style="margin-left:0.25rem;">
+          <div class="round-box ${o.status === 'pending' ? 'pending' : ''}" style="padding:0.7rem 0.78rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;">${escapeHtml(label)}</strong>
+                <span class="muted" style="font-size:0.74rem;">${formatTime(o.createdAt)}</span>
+                <span class="badge ${isServed ? 'badge-served' : isPreparing ? 'badge-accepted' : 'badge-pending'}">
                   ${isServed ? '✓ Served' : isPreparing ? 'Kitchen' : 'Pending'}
                 </span>
               </div>
-              <div style="font-size:0.82rem;margin-top:0.15rem;">${itemsText}</div>
-              ${o.note ? `<div class="muted" style="font-size:0.75rem;font-style:italic;">Note: ${escapeHtml(o.note)}</div>` : ''}
+              <strong style="font-size:0.92rem;">${formatCurrency(o.total)}</strong>
             </div>
-            <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
-              <strong style="font-size:0.86rem;">${formatCurrency(o.total)}</strong>
-              ${isPreparing ? `<button class="btn btn-success btn-sm" data-serve-id="${escapeHtml(o.id)}">Served</button>` : ''}
-              ${!st.billReq ? `<button class="btn btn-sm" data-edit-id="${escapeHtml(o.id)}">Edit</button>` : ''}
-              ${(isPreparing || o.status === 'pending') && !st.billReq ? `<button class="btn btn-danger btn-sm" data-cancel-id="${escapeHtml(o.id)}" data-cancel-label="${escapeHtml(label)}">Cancel</button>` : ''}
+            <div style="font-size:0.84rem;margin-top:0.4rem;padding-top:0.35rem;border-top:1px dashed rgba(0,0,0,0.12);">
+              ${itemsHtml}
             </div>
+            ${o.note ? `<div class="muted" style="font-size:0.75rem;font-style:italic;margin-top:0.2rem;">Note: ${escapeHtml(o.note)}</div>` : ''}
+            ${
+              !st.billReq || isPreparing
+                ? `<div style="display:flex;gap:0.45rem;margin-top:0.55rem;">
+                     ${isPreparing ? `<button type="button" class="btn btn-success btn-sm" style="flex:1;" data-serve-id="${escapeHtml(o.id)}">✓ Served</button>` : ''}
+                     ${!st.billReq ? `<button type="button" class="btn btn-sm" style="flex:1;" data-edit-id="${escapeHtml(o.id)}">Edit</button>` : ''}
+                     ${(isPreparing || o.status === 'pending') && !st.billReq ? `<button type="button" class="btn btn-danger btn-sm" data-cancel-id="${escapeHtml(o.id)}" data-cancel-label="${escapeHtml(label)}">Cancel</button>` : ''}
+                   </div>`
+                : ''
+            }
           </div>
         `;
       })
@@ -659,6 +725,7 @@
     updateHeader();
     renderWaiterCallBanner();
     renderTablesGrid();
+    renderOpenKotsPanel();
     renderOffItems();
     renderSeatSwitcher();
     renderTableKotCard();
@@ -768,21 +835,70 @@
   els.backBtn.addEventListener('click', backToTables);
   els.refreshBtn.addEventListener('click', () => loadOrdersAndBills().catch((e) => toast(e.message, 'error')));
 
-  els.mainTabTables.addEventListener('click', () => {
-    mainSubtab = 'tables';
-    els.mainTabTables.classList.add('active');
-    els.mainTabOff.classList.remove('active');
-    els.tablesGrid.classList.remove('hidden');
-    els.offItemsPanel.classList.add('hidden');
-  });
+  function switchMainSubtab(tab) {
+    mainSubtab = tab;
+    els.mainTabTables.classList.toggle('active', tab === 'tables');
+    els.mainTabKots.classList.toggle('active', tab === 'kots');
+    els.mainTabOff.classList.toggle('active', tab === 'off');
+    els.tablesGrid.classList.toggle('hidden', tab !== 'tables');
+    els.openKotsPanel.classList.toggle('hidden', tab !== 'kots');
+    els.offItemsPanel.classList.toggle('hidden', tab !== 'off');
+    if (tab === 'kots') renderOpenKotsPanel();
+    if (tab === 'off') renderOffItems();
+  }
 
-  els.mainTabOff.addEventListener('click', () => {
-    mainSubtab = 'off';
-    els.mainTabOff.classList.add('active');
-    els.mainTabTables.classList.remove('active');
-    els.tablesGrid.classList.add('hidden');
-    els.offItemsPanel.classList.remove('hidden');
-    renderOffItems();
+  els.mainTabTables.addEventListener('click', () => switchMainSubtab('tables'));
+  els.mainTabKots.addEventListener('click', () => switchMainSubtab('kots'));
+  els.mainTabOff.addEventListener('click', () => switchMainSubtab('off'));
+
+  els.openKotsPanel.addEventListener('click', async (e) => {
+    const openBtn = e.target.closest('[data-open-table]');
+    if (openBtn) {
+      openTable(Number(openBtn.dataset.openTable), openBtn.dataset.openSeat || '');
+      return;
+    }
+    const editBtn = e.target.closest('button[data-pk-edit]');
+    if (editBtn) {
+      const o = orders.find((x) => x.id === editBtn.dataset.pkEdit);
+      if (o) {
+        openTable(o.table, o.seat);
+        startEditingOrder(o.id);
+      }
+      return;
+    }
+    const serveBtn = e.target.closest('button[data-pk-serve]');
+    if (serveBtn) {
+      serveBtn.disabled = true;
+      try {
+        const res = await api(`/api/orders/${encodeURIComponent(serveBtn.dataset.pkServe)}/serve`, { method: 'POST' });
+        toast(`${res.kotNumber} marked Served!`, 'success');
+        await loadOrdersAndBills();
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        serveBtn.disabled = false;
+      }
+      return;
+    }
+    const cancelBtn = e.target.closest('button[data-pk-cancel]');
+    if (cancelBtn) {
+      const label = cancelBtn.dataset.pkLabel || 'this KOT';
+      const tbl = cancelBtn.dataset.pkTable || '';
+      if (!confirm(`Cancel ${label} for ${tbl}?`)) return;
+      cancelBtn.disabled = true;
+      try {
+        await api(`/api/orders/${encodeURIComponent(cancelBtn.dataset.pkCancel)}/cancel`, {
+          method: 'POST',
+          body: JSON.stringify({ byWaiter: true })
+        });
+        toast(`${label} cancelled.`, 'warning', 3500);
+        await loadOrdersAndBills();
+      } catch (err) {
+        toast(err.message, 'error', 4000);
+      } finally {
+        cancelBtn.disabled = false;
+      }
+    }
   });
 
   els.removeSeatBtn.addEventListener('click', () => {
