@@ -931,3 +931,165 @@ button, input, select, textarea { font-family: inherit; font-size: 0.95rem; }
   background: #e0f2fe;
   color: #0369a1;
 }
+
+/* Mobile Portrait Polish (all pages) */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0.52rem 0.68rem;
+  }
+  .topbar-inner {
+    gap: 0.45rem;
+  }
+  .brand {
+    font-size: 0.94rem;
+    gap: 0.45rem;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 0.98rem;
+    border-radius: 8px;
+  }
+  .brand-sub {
+    font-size: 0.68rem;
+  }
+  .nav-links {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-link {
+    flex-shrink: 0;
+    padding: 0.36rem 0.68rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .container {
+    padding: 0.75rem 0.65rem 3rem;
+  }
+  .container-mobile {
+    padding: 0.65rem 0.62rem 6.5rem;
+  }
+  .sticky-filter-bar {
+    margin: 0 -0.62rem;
+    padding-left: 0.62rem;
+    padding-right: 0.62rem;
+  }
+
+  .card {
+    padding: 0.85rem;
+    border-radius: 12px;
+  }
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  .stat-card {
+    padding: 0.65rem 0.75rem;
+  }
+  .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .tables-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .table-group-card {
+    padding: 0.8rem;
+    border-radius: 14px;
+  }
+  .table-title-big {
+    font-size: 1.12rem;
+  }
+
+  .waiter-table-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .waiter-table-tile {
+    padding: 0.68rem 0.35rem;
+    border-radius: 12px;
+  }
+  .waiter-table-num {
+    font-size: 1.12rem;
+  }
+  .waiter-table-total {
+    font-size: 0.8rem;
+  }
+
+  .alert-banner {
+    padding: 0.7rem 0.8rem;
+    font-size: 0.86rem;
+    gap: 0.5rem;
+  }
+  .alert-banner .btn {
+    width: 100%;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .form-grid .field[style*="span"] {
+    grid-column: auto !important;
+  }
+
+  .sound-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .qr-card {
+    padding: 0.75rem;
+  }
+  .qr-card img {
+    width: 130px;
+    height: 130px;
+  }
+
+  .swiggy-item {
+    padding: 0.8rem 0.75rem;
+    gap: 0.6rem;
+  }
+  .swiggy-name {
+    font-size: 0.93rem;
+  }
+  .swiggy-tamil {
+    font-size: 0.82rem;
+  }
+
+  .btn-sm {
+    min-height: 34px;
+  }
+  .toast-container {
+    left: 0.6rem;
+    right: 0.6rem;
+    top: 0.6rem;
+  }
+  .toast {
+    max-width: 100%;
+  }
+  .portal-grid {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .hero {
+    padding: 1.1rem 0.35rem 0.75rem;
+  }
+}
