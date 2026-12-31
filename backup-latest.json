@@ -1,5 +1,5 @@
 {
-  "backedUpAt": "2026-12-31T13:19:29.010Z",
+  "backedUpAt": "2026-12-31T13:49:29.062Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
@@ -976,7 +976,7 @@
       "table": 1,
       "seat": "",
       "seatKey": "1",
-      "status": "accepted",
+      "status": "cancelled",
       "kotNumber": "KOT-001",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -995,10 +995,11 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2026-12-31T13:11:11.978Z",
-      "updatedAt": "2026-12-31T13:11:11.978Z",
+      "updatedAt": "2026-12-31T13:38:53.844Z",
       "acceptedAt": "2026-12-31T13:11:11.978Z",
       "servedAt": null,
-      "billedAt": null
+      "billedAt": null,
+      "cancelledBy": "counter"
     }
   ],
   "billRequests": {}
