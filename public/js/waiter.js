@@ -7,7 +7,7 @@
   let categoryOrder = [];
   let orders = [];
   let billRequests = {};
-  let waiterCalls = {};
+  let waiterCall = null;
   let waiterAlertCtx = null;
   let waiterRepeatTimer = null;
 
@@ -221,43 +221,38 @@
   }, { once: true });
 
   function syncWaiterCallTimer() {
-    const hasCalls = Object.keys(waiterCalls).length > 0;
-    if (hasCalls && !waiterRepeatTimer) {
+    const hasCall = Boolean(waiterCall && waiterCall.active);
+    if (hasCall && !waiterRepeatTimer) {
       waiterRepeatTimer = setInterval(() => {
-        if (Object.keys(waiterCalls).length > 0) playWaiterRingSound();
+        if (waiterCall && waiterCall.active) playWaiterRingSound();
       }, 8000);
-    } else if (!hasCalls && waiterRepeatTimer) {
+    } else if (!hasCall && waiterRepeatTimer) {
       clearInterval(waiterRepeatTimer);
       waiterRepeatTimer = null;
     }
   }
 
   function renderWaiterCallBanner() {
-    const calls = Object.values(waiterCalls || {}).sort((a, b) => new Date(a.calledAt) - new Date(b.calledAt));
     syncWaiterCallTimer();
 
-    if (calls.length === 0) {
+    if (!waiterCall || !waiterCall.active) {
       els.waiterCallBanner.classList.add('hidden');
       els.waiterCallBanner.innerHTML = '';
       return;
     }
 
     els.waiterCallBanner.classList.remove('hidden');
-    els.waiterCallBanner.innerHTML = calls
-      .map(
-        (c) => `
-          <div class="alert-banner kot" style="margin-bottom:0.45rem;">
-            <div>
-              <strong>🔔 Table ${c.table} is calling waiter!</strong>
-              <span style="font-size:0.78rem;opacity:0.9;margin-left:0.35rem;">${formatTime(c.calledAt)}</span>
-            </div>
-            <button type="button" class="btn btn-sm" data-ack-table="${c.table}" style="background:#fff;color:#991b1b;border:none;">
-              ✓ Accepting / Going
-            </button>
-          </div>
-        `
-      )
-      .join('');
+    els.waiterCallBanner.innerHTML = `
+      <div class="alert-banner kot" style="margin-bottom:0.45rem;">
+        <div>
+          <strong>🔔 Customer rang waiter — check the tables!</strong>
+          <span style="font-size:0.78rem;opacity:0.9;margin-left:0.35rem;">${formatTime(waiterCall.calledAt)}</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="ack-waiter-btn" style="background:#fff;color:#991b1b;border:none;">
+          ✓ Going
+        </button>
+      </div>
+    `;
   }
 
   function renderTablesGrid() {
@@ -276,11 +271,8 @@
       }
 
       for (const st of tilesToShow) {
-        const isCalling = Boolean(waiterCalls[String(st.table)]);
         const kotLabel = st.kotCount === 0 ? 'Free' : `${st.kotCount} KOT${st.kotCount > 1 ? 's' : ''}`;
-        const statusText = isCalling
-          ? '🔔 CALL'
-          : st.billReq
+        const statusText = st.billReq
           ? '🧾 Bill Req'
           : st.state === 'pending'
           ? 'Pending'
@@ -291,10 +283,10 @@
           : '';
 
         html += `
-          <button type="button" class="waiter-table-tile state-${isCalling ? 'pending' : st.state}" style="${isCalling ? 'border-color:#dc2626;border-width:2.5px;' : ''}" data-open-table="${st.table}" data-open-seat="${escapeHtml(st.seat)}">
+          <button type="button" class="waiter-table-tile state-${st.state}" data-open-table="${st.table}" data-open-seat="${escapeHtml(st.seat)}">
             <div class="waiter-table-num">${escapeHtml(shortTableLabel(st.table, st.seat))}</div>
-            <div class="waiter-table-state" style="color:${isCalling ? 'var(--red)' : st.billReq ? 'var(--purple)' : st.kotCount > 0 ? 'var(--text)' : 'var(--text-muted)'};">
-              ${isCalling ? '🔔 CALLING' : `${escapeHtml(kotLabel)}${statusText && st.kotCount > 0 ? ` · ${escapeHtml(statusText)}` : ''}`}
+            <div class="waiter-table-state" style="color:${st.billReq ? 'var(--purple)' : st.kotCount > 0 ? 'var(--text)' : 'var(--text-muted)'};">
+              ${escapeHtml(kotLabel)}${statusText && st.kotCount > 0 ? ` · ${escapeHtml(statusText)}` : ''}
             </div>
             <div class="waiter-table-total ${st.total === 0 ? 'muted' : ''}" style="${st.total === 0 ? 'font-weight:600;' : ''}">
               ${st.total > 0 ? formatCurrency(st.total) : '—'}
@@ -674,23 +666,22 @@
     const [oRes, bRes, wRes] = await Promise.all([
       api('/api/orders?active=true'),
       api('/api/bill-requests'),
-      api('/api/waiter-calls')
+      api('/api/waiter-call')
     ]);
     orders = oRes;
     billRequests = bRes || {};
-    waiterCalls = wRes || {};
+    waiterCall = wRes && wRes.active ? wRes : null;
     renderAll();
   }
 
   els.waiterCallBanner.addEventListener('click', async (e) => {
-    const btn = e.target.closest('button[data-ack-table]');
+    const btn = e.target.closest('#ack-waiter-btn');
     if (!btn) return;
-    const t = Number(btn.dataset.ackTable);
     btn.disabled = true;
     try {
-      await api(`/api/tables/${t}/ack-waiter`, { method: 'POST' });
-      delete waiterCalls[String(t)];
-      toast(`Accepted Table ${t} waiter call!`, 'success', 3000);
+      await api('/api/ack-waiter', { method: 'POST' });
+      waiterCall = null;
+      toast('Waiter call accepted!', 'success', 2500);
       renderAll();
     } catch (err) {
       toast(err.message, 'error');
@@ -965,22 +956,18 @@
       },
       day_flushed: () => {
         localSplitSeats = {};
-        waiterCalls = {};
+        waiterCall = null;
         loadOrdersAndBills();
       },
       waiter_called: (c) => {
-        if (c && c.table) {
-          waiterCalls[String(c.table)] = c;
-          playWaiterRingSound();
-          toast(`🔔 Table ${c.table} is calling waiter!`, 'error', 5000);
-          renderAll();
-        }
+        waiterCall = c && c.active ? c : { active: true, calledAt: new Date().toISOString() };
+        playWaiterRingSound();
+        toast('🔔 Customer rang waiter — check the tables!', 'error', 5000);
+        renderAll();
       },
-      waiter_acked: (a) => {
-        if (a && a.table) {
-          delete waiterCalls[String(a.table)];
-          renderAll();
-        }
+      waiter_acked: () => {
+        waiterCall = null;
+        renderAll();
       }
     },
     (connected) => els.liveDot.classList.toggle('offline', !connected)

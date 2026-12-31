@@ -98,7 +98,7 @@ function createEmptyDb() {
     menu: [],
     orders: [],
     billRequests: {},
-    waiterCalls: {}
+    waiterCall: null
   };
 }
 
@@ -132,7 +132,7 @@ function loadDb() {
   if (!Array.isArray(db.menu)) db.menu = [];
   if (!Array.isArray(db.orders)) db.orders = [];
   if (!db.billRequests || typeof db.billRequests !== 'object') db.billRequests = {};
-  if (!db.waiterCalls || typeof db.waiterCalls !== 'object') db.waiterCalls = {};
+  if (!db.waiterCall || typeof db.waiterCall !== 'object') db.waiterCall = null;
 }
 
 // Serialized atomic save queue (prevents concurrent Windows rename collisions with 20-30 users)
@@ -222,7 +222,7 @@ async function pushDbToSupabase() {
           menu: db.menu,
           orders: db.orders,
           billRequests: db.billRequests,
-          waiterCalls: db.waiterCalls
+          waiterCall: db.waiterCall
         },
         updated_at: now
       })
@@ -268,7 +268,7 @@ async function loadFromSupabaseOnBoot() {
       db.menu = data.menu;
       db.orders = Array.isArray(data.orders) ? data.orders : [];
       db.billRequests = data.billRequests && typeof data.billRequests === 'object' ? data.billRequests : {};
-      db.waiterCalls = data.waiterCalls && typeof data.waiterCalls === 'object' ? data.waiterCalls : {};
+      db.waiterCall = data.waiterCall && typeof data.waiterCall === 'object' ? data.waiterCall : null;
       writeDbSync();
       writeRollingBackup();
       supabaseStatus.lastSyncedAt = rows[0].updated_at || new Date().toISOString();
@@ -817,7 +817,7 @@ async function handleApi(req, res, url) {
       defaultLanUrl,
       settings: publicSettings(),
       billRequests: db.billRequests,
-      waiterCalls: db.waiterCalls
+      waiterCall: db.waiterCall
     });
   }
 
@@ -990,7 +990,7 @@ async function handleApi(req, res, url) {
     if (!requirePin(req, res)) return;
     db.orders = [];
     db.billRequests = {};
-    db.waiterCalls = {};
+    db.waiterCall = null;
     db.settings.nextOrderNumber = 1;
     db.settings.nextKotNumber = 1;
     saveDb();
@@ -1271,38 +1271,27 @@ async function handleApi(req, res, url) {
     }
   }
 
-  // --- Ring Waiter / Acknowledge Waiter Calls ---
-  if (method === 'GET' && pathname === '/api/waiter-calls') {
-    return sendJson(res, 200, db.waiterCalls || {});
+  // --- Simple Global Ring Waiter (no table number) ---
+  if (method === 'GET' && pathname === '/api/waiter-call') {
+    return sendJson(res, 200, db.waiterCall || { active: false, calledAt: null });
   }
 
-  const waiterCallMatch = pathname.match(/^\/api\/tables\/(\d+)\/(ring-waiter|ack-waiter)$/);
-  if (method === 'POST' && waiterCallMatch) {
-    const table = Number(waiterCallMatch[1]);
-    const action = waiterCallMatch[2];
-    if (!Number.isInteger(table) || table < 1 || table > 200) {
-      return sendError(res, 400, 'Valid table number is required.');
-    }
-    const key = String(table);
+  if (method === 'POST' && pathname === '/api/ring-waiter') {
+    const callInfo = {
+      active: true,
+      calledAt: new Date().toISOString()
+    };
+    db.waiterCall = callInfo;
+    saveDb();
+    broadcast('waiter_called', callInfo);
+    return sendJson(res, 200, callInfo);
+  }
 
-    if (action === 'ring-waiter') {
-      const callInfo = {
-        table,
-        calledAt: new Date().toISOString()
-      };
-      db.waiterCalls[key] = callInfo;
-      saveDb();
-      broadcast('waiter_called', callInfo);
-      return sendJson(res, 200, callInfo);
-    }
-
-    if (action === 'ack-waiter') {
-      const existed = Boolean(db.waiterCalls[key]);
-      delete db.waiterCalls[key];
-      saveDb();
-      broadcast('waiter_acked', { table, ackedAt: new Date().toISOString(), existed });
-      return sendJson(res, 200, { ok: true, table, acked: existed });
-    }
+  if (method === 'POST' && pathname === '/api/ack-waiter') {
+    db.waiterCall = null;
+    saveDb();
+    broadcast('waiter_acked', { active: false, ackedAt: new Date().toISOString() });
+    return sendJson(res, 200, { ok: true, active: false });
   }
 
   // --- Bill Requests & Table Clear Endpoints ---

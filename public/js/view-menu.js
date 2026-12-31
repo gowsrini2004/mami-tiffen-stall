@@ -1,10 +1,6 @@
 (function () {
   const { formatCurrency, formatTime, escapeHtml, api, toast, connectEvents } = App;
 
-  const params = new URLSearchParams(window.location.search);
-  const tableParam = Number(params.get('table'));
-  const tableNumber = Number.isInteger(tableParam) && tableParam >= 1 ? tableParam : 1;
-
   let menuItems = [];
   let categoryOrder = [];
   let selectedCategory = 'All';
@@ -15,7 +11,6 @@
   const els = {
     restaurantName: document.getElementById('restaurant-name'),
     liveDot: document.getElementById('live-dot'),
-    tableBadge: document.getElementById('table-badge'),
     ringCard: document.getElementById('ring-card'),
     ringBtn: document.getElementById('ring-waiter-btn'),
     ringStatus: document.getElementById('ring-status'),
@@ -25,8 +20,6 @@
     tabsNextBtn: document.getElementById('tabs-next-btn'),
     menuContainer: document.getElementById('menu-container')
   };
-
-  els.tableBadge.textContent = `Table ${tableNumber}`;
 
   function getOrderedCategories() {
     const present = [...new Set(menuItems.map((m) => m.category))];
@@ -46,14 +39,14 @@
       ackMessageTimer = null;
     }
 
-    if (activeCall) {
+    if (activeCall && activeCall.active) {
       els.ringCard.style.borderColor = '#dc2626';
       els.ringCard.style.background = '#fef2f2';
       els.ringBtn.textContent = '🔔 Waiter Alerted — Ring Again';
       els.ringBtn.className = 'btn btn-danger btn-block';
       els.ringBtn.style.padding = '0.9rem 1rem';
       els.ringBtn.style.fontSize = '1.02rem';
-      els.ringStatus.innerHTML = `<strong style="color:var(--red);">Calling waiter to Table ${tableNumber} (${formatTime(activeCall.calledAt)})...</strong> Please wait, staff is on the way!`;
+      els.ringStatus.innerHTML = `<strong style="color:var(--red);">Waiter alerted (${formatTime(activeCall.calledAt)})...</strong> Staff will be with you shortly!`;
     } else if (justAcked) {
       els.ringCard.style.borderColor = '#86efac';
       els.ringCard.style.background = '#f0fdf4';
@@ -61,8 +54,8 @@
       els.ringBtn.className = 'btn btn-success btn-block';
       els.ringBtn.style.padding = '0.9rem 1rem';
       els.ringBtn.style.fontSize = '1.02rem';
-      els.ringStatus.innerHTML = `<strong style="color:var(--green-dark);">Your request was accepted!</strong> Tap anytime if you need help again.`;
-      ackMessageTimer = setTimeout(() => renderRingState(false), 12000);
+      els.ringStatus.innerHTML = `<strong style="color:var(--green-dark);">A waiter accepted your call!</strong> Tap anytime if you need help again.`;
+      ackMessageTimer = setTimeout(() => renderRingState(false), 10000);
     } else {
       els.ringCard.style.borderColor = '#fecdd3';
       els.ringCard.style.background = '#ffffff';
@@ -70,7 +63,7 @@
       els.ringBtn.className = 'btn btn-primary btn-block';
       els.ringBtn.style.padding = '0.9rem 1rem';
       els.ringBtn.style.fontSize = '1.05rem';
-      els.ringStatus.innerHTML = `Tap to call a waiter to <strong>Table ${tableNumber}</strong>`;
+      els.ringStatus.innerHTML = `Tap to call a waiter to check the tables`;
     }
   }
 
@@ -165,9 +158,9 @@
   async function ringWaiter() {
     els.ringBtn.disabled = true;
     try {
-      activeCall = await api(`/api/tables/${tableNumber}/ring-waiter`, { method: 'POST' });
+      activeCall = await api('/api/ring-waiter', { method: 'POST' });
       renderRingState(false);
-      toast(`Waiter alerted for Table ${tableNumber}!`, 'success', 3500);
+      toast('Waiter alerted! Staff is on the way.', 'success', 3500);
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -238,12 +231,12 @@
       if (info.settings) {
         if (info.settings.restaurantName) {
           els.restaurantName.textContent = info.settings.restaurantName;
-          document.title = `Table ${tableNumber} Menu — ${info.settings.restaurantName}`;
+          document.title = `Menu — ${info.settings.restaurantName}`;
         }
         if (Array.isArray(info.settings.categoryOrder)) categoryOrder = info.settings.categoryOrder;
       }
-      if (info.waiterCalls && info.waiterCalls[String(tableNumber)]) {
-        activeCall = info.waiterCalls[String(tableNumber)];
+      if (info.waiterCall && info.waiterCall.active) {
+        activeCall = info.waiterCall;
       }
       renderRingState(false);
     }),
@@ -262,17 +255,13 @@
         }
       },
       waiter_called: (c) => {
-        if (c && c.table === tableNumber) {
-          activeCall = c;
-          renderRingState(false);
-        }
+        activeCall = c && c.active ? c : { active: true, calledAt: new Date().toISOString() };
+        renderRingState(false);
       },
-      waiter_acked: (a) => {
-        if (a && a.table === tableNumber) {
-          activeCall = null;
-          renderRingState(true);
-          toast('Waiter is on the way to your table!', 'success', 4500);
-        }
+      waiter_acked: () => {
+        activeCall = null;
+        renderRingState(true);
+        toast('Waiter is on the way!', 'success', 4000);
       },
       day_flushed: () => {
         activeCall = null;

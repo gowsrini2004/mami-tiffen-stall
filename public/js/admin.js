@@ -249,7 +249,7 @@
           <div style="font-size:0.8rem;font-weight:700;">Scan to order</div>
           <div class="qr-url">${escapeHtml(targetUrl)}</div>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;justify-content:center;margin-top:0.2rem;">
-            <a href="/view-menu.html?table=${t}" class="btn btn-sm btn-primary" target="_blank">Menu + Ring</a>
+            <a href="/view-menu.html" class="btn btn-sm btn-primary" target="_blank">Menu + Ring</a>
             <a href="/menu.html?table=${t}" class="btn btn-sm" target="_blank">Self-Order</a>
           </div>
         </div>
