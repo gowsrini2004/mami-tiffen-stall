@@ -10,6 +10,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
       - key: GITHUB_BACKUP_TOKEN
         sync: false
       - key: GITHUB_BACKUP_REPO

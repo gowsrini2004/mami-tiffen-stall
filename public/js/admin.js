@@ -49,6 +49,7 @@
     useLocalOriginBtn: document.getElementById('use-local-origin-btn'),
     useLanUrlBtn: document.getElementById('use-lan-url-btn'),
     backupStatusBadge: document.getElementById('backup-status-badge'),
+    supabaseStatus: document.getElementById('supabase-status'),
     githubBackupStatus: document.getElementById('github-backup-status'),
     backupNowBtn: document.getElementById('backup-now-btn'),
     downloadBackupBtn: document.getElementById('download-backup-btn'),
@@ -284,6 +285,21 @@
       } else {
         els.backupStatusBadge.textContent = 'No backup yet';
         els.backupStatusBadge.className = 'badge badge-neutral';
+      }
+      if (els.supabaseStatus) {
+        const sp = b.supabase;
+        if (sp && sp.configured) {
+          if (sp.lastError) {
+            els.supabaseStatus.innerHTML = `🗄️ <strong>Supabase Permanent DB</strong> — <span style="color:var(--red);">Error: ${escapeHtml(sp.lastError)}</span>`;
+          } else if (sp.lastSyncedAt) {
+            const t = new Date(sp.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            els.supabaseStatus.innerHTML = `🗄️ <strong>Supabase Permanent DB CONNECTED</strong> — Auto-saved permanently (last sync <strong>${t}</strong>).`;
+          } else {
+            els.supabaseStatus.innerHTML = `🗄️ <strong>Supabase Permanent DB CONNECTED</strong> — Ready.`;
+          }
+        } else {
+          els.supabaseStatus.innerHTML = `🗄️ <strong>Supabase Permanent DB not configured.</strong> Set <code>SUPABASE_URL</code> and <code>SUPABASE_KEY</code> in Render / <code>.env</code>.`;
+        }
       }
       if (els.githubBackupStatus) {
         const gh = b.github;

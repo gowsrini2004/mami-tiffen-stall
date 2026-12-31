@@ -14,6 +14,50 @@ const DB_PATH = path.join(DATA_DIR, 'db.json');
 const BACKUP_PATH = path.join(DATA_DIR, 'backup-latest.json');
 const BACKUP_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
+// Load local .env file if present (zero dependencies, never overrides real env vars)
+function loadLocalEnv() {
+  const envPath = path.join(__dirname, '.env');
+  if (!fs.existsSync(envPath)) return;
+  try {
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const eq = line.indexOf('=');
+      if (eq === -1) continue;
+      const key = line.slice(0, eq).trim();
+      let val = line.slice(eq + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (key && process.env[key] === undefined) {
+        process.env[key] = val;
+      }
+    }
+  } catch (err) {
+    console.warn('Could not read .env:', err.message);
+  }
+}
+loadLocalEnv();
+
+function normalizeSupabaseUrl(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
+const SUPABASE_URL = normalizeSupabaseUrl(process.env.SUPABASE_URL);
+const SUPABASE_KEY = String(process.env.SUPABASE_KEY || '').trim();
+const SUPABASE_STATE_ID = String(process.env.SUPABASE_STATE_ID || 'main').trim() || 'main';
+
+let supabaseStatus = {
+  configured: Boolean(SUPABASE_URL && SUPABASE_KEY),
+  url: SUPABASE_URL || null,
+  lastSyncedAt: null,
+  lastError: null
+};
+
 const GH_BACKUP_TOKEN = String(process.env.GITHUB_BACKUP_TOKEN || '').trim();
 const GH_BACKUP_REPO = String(process.env.GITHUB_BACKUP_REPO || '').trim();
 const GH_BACKUP_FILE = String(process.env.GITHUB_BACKUP_PATH || 'backup-latest.json').trim().replace(/^\/+/, '');
@@ -130,6 +174,118 @@ function saveDb() {
       }
     });
   });
+
+  scheduleSupabaseSync();
+}
+
+// --- Permanent Cloud Storage: Supabase Postgres (via REST API, zero deps) ---
+let supaSyncTimer = null;
+let supaSyncInFlight = false;
+let supaSyncPending = false;
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_KEY,
+    Authorization: `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+}
+
+function scheduleSupabaseSync() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  if (supaSyncTimer) clearTimeout(supaSyncTimer);
+  supaSyncTimer = setTimeout(() => {
+    supaSyncTimer = null;
+    pushDbToSupabase();
+  }, 250);
+}
+
+async function pushDbToSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return { ok: false, skipped: true };
+  if (supaSyncInFlight) {
+    supaSyncPending = true;
+    return { ok: false, queued: true };
+  }
+  supaSyncInFlight = true;
+  try {
+    const now = new Date().toISOString();
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/app_state?on_conflict=id`, {
+      method: 'POST',
+      headers: supabaseHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify({
+        id: SUPABASE_STATE_ID,
+        data: {
+          settings: db.settings,
+          menu: db.menu,
+          orders: db.orders,
+          billRequests: db.billRequests
+        },
+        updated_at: now
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+    }
+    supabaseStatus.lastSyncedAt = now;
+    supabaseStatus.lastError = null;
+    return { ok: true, syncedAt: now };
+  } catch (err) {
+    supabaseStatus.lastError = err.message;
+    console.error('Supabase sync error:', err.message);
+    return { ok: false, error: err.message };
+  } finally {
+    supaSyncInFlight = false;
+    if (supaSyncPending) {
+      supaSyncPending = false;
+      pushDbToSupabase();
+    }
+  }
+}
+
+async function loadFromSupabaseOnBoot() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/app_state?id=eq.${encodeURIComponent(SUPABASE_STATE_ID)}&select=data,updated_at`,
+      { headers: supabaseHeaders() }
+    );
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+    }
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].data && Array.isArray(rows[0].data.menu)) {
+      const data = rows[0].data;
+      const empty = createEmptyDb();
+      const keepPin = process.env.COUNTER_PIN !== undefined ? String(process.env.COUNTER_PIN).trim() : db.settings.counterPin;
+      db.settings = { ...empty.settings, ...(data.settings || {}) };
+      if (!db.settings.counterPin && keepPin) db.settings.counterPin = keepPin;
+      db.menu = data.menu;
+      db.orders = Array.isArray(data.orders) ? data.orders : [];
+      db.billRequests = data.billRequests && typeof data.billRequests === 'object' ? data.billRequests : {};
+      writeDbSync();
+      writeRollingBackup();
+      supabaseStatus.lastSyncedAt = rows[0].updated_at || new Date().toISOString();
+      supabaseStatus.lastError = null;
+      console.log(`🗄️  Loaded permanent data from Supabase (${db.menu.length} menu items, ${db.orders.length} orders)`);
+      return true;
+    }
+
+    // First-time boot with empty Supabase table: seed from local db if available
+    if (db.menu.length > 0 || db.orders.length > 0) {
+      const pushed = await pushDbToSupabase();
+      if (pushed.ok) {
+        console.log(`🗄️  Migrated local data to Supabase (${db.menu.length} menu items, ${db.orders.length} orders)`);
+      }
+    }
+    return false;
+  } catch (err) {
+    supabaseStatus.lastError = err.message;
+    console.error('Supabase boot load error:', err.message);
+    return false;
+  }
 }
 
 // --- Rolling Full Local Backup (every 30 mins, replaces old backup) ---
@@ -167,7 +323,8 @@ function getBackupInfo() {
     ordersCount: 0,
     sizeBytes: 0,
     intervalMinutes: 30,
-    github: { ...lastGithubBackup }
+    github: { ...lastGithubBackup },
+    supabase: { ...supabaseStatus }
   };
   if (!fs.existsSync(BACKUP_PATH)) {
     return base;
@@ -614,7 +771,8 @@ async function handleApi(req, res, url) {
       status: 'ok',
       restaurant: db.settings.restaurantName,
       uptime: Math.round(process.uptime()),
-      activeOrders: db.orders.filter((o) => ['pending', 'accepted', 'served'].includes(o.status)).length
+      activeOrders: db.orders.filter((o) => ['pending', 'accepted', 'served'].includes(o.status)).length,
+      storage: supabaseStatus.configured ? 'supabase' : 'local-file'
     });
   }
 
@@ -1387,7 +1545,17 @@ loadDb();
 if (db.menu.length > 0 || db.orders.length > 0) {
   writeRollingBackup();
 }
-restoreFromGithubOnBootIfEmpty();
+
+async function bootCloudSync() {
+  const loadedFromSupa = await loadFromSupabaseOnBoot();
+  if (!loadedFromSupa) {
+    await restoreFromGithubOnBootIfEmpty();
+    if (db.menu.length > 0 || db.orders.length > 0) {
+      await pushDbToSupabase();
+    }
+  }
+}
+bootCloudSync();
 
 const server = http.createServer(async (req, res) => {
   try {
