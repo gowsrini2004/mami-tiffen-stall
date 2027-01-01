@@ -15,7 +15,8 @@
   let localSplitSeats = {}; // { [tableNum]: ['A', 'B'] }
 
   let view = 'tables'; // 'tables' | 'order'
-  let mainSubtab = 'tables'; // 'tables' | 'off'
+  let mainSubtab = 'tables'; // 'tables' | 'kots' | 'off'
+  let kotListExpanded = false; // keep KOTs collapsed by default so menu fits cleanly on mobile
   let currentTable = 1;
   let currentSeat = ''; // '' or 'A', 'B', ...
   let selectedCategory = 'All';
@@ -397,6 +398,10 @@
       return;
     }
 
+    const kitchenCount = st.active.filter((o) => o.status === 'accepted').length;
+    const servedCount = st.active.filter((o) => o.status === 'served').length;
+    const pendingCount = st.active.filter((o) => o.status === 'pending').length;
+
     const roundsHtml = st.active
       .map((o) => {
         const isServed = o.status === 'served';
@@ -406,24 +411,24 @@
           .map((i) => `<div style="display:flex;justify-content:space-between;gap:0.4rem;padding:0.12rem 0;"><span><strong>${i.qty}×</strong> ${escapeHtml(i.name)}</span><span class="muted">${formatCurrency(i.lineTotal)}</span></div>`)
           .join('');
         return `
-          <div class="round-box ${o.status === 'pending' ? 'pending' : ''}" style="padding:0.7rem 0.78rem;">
+          <div class="round-box ${o.status === 'pending' ? 'pending' : ''}" style="padding:0.65rem 0.72rem;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
-                <strong style="font-size:0.9rem;">${escapeHtml(label)}</strong>
-                <span class="muted" style="font-size:0.74rem;">${formatTime(o.createdAt)}</span>
+                <strong style="font-size:0.88rem;">${escapeHtml(label)}</strong>
+                <span class="muted" style="font-size:0.72rem;">${formatTime(o.createdAt)}</span>
                 <span class="badge ${isServed ? 'badge-served' : isPreparing ? 'badge-accepted' : 'badge-pending'}">
                   ${isServed ? '✓ Served' : isPreparing ? 'Kitchen' : 'Pending'}
                 </span>
               </div>
-              <strong style="font-size:0.92rem;">${formatCurrency(o.total)}</strong>
+              <strong style="font-size:0.9rem;">${formatCurrency(o.total)}</strong>
             </div>
-            <div style="font-size:0.84rem;margin-top:0.4rem;padding-top:0.35rem;border-top:1px dashed rgba(0,0,0,0.12);">
+            <div style="font-size:0.82rem;margin-top:0.35rem;padding-top:0.3rem;border-top:1px dashed rgba(0,0,0,0.12);">
               ${itemsHtml}
             </div>
-            ${o.note ? `<div class="muted" style="font-size:0.75rem;font-style:italic;margin-top:0.2rem;">Note: ${escapeHtml(o.note)}</div>` : ''}
+            ${o.note ? `<div class="muted" style="font-size:0.74rem;font-style:italic;margin-top:0.18rem;">Note: ${escapeHtml(o.note)}</div>` : ''}
             ${
               !st.billReq || isPreparing
-                ? `<div style="display:flex;gap:0.45rem;margin-top:0.55rem;">
+                ? `<div style="display:flex;gap:0.4rem;margin-top:0.5rem;">
                      ${isPreparing ? `<button type="button" class="btn btn-success btn-sm" style="flex:1;" data-serve-id="${escapeHtml(o.id)}">✓ Served</button>` : ''}
                      ${!st.billReq ? `<button type="button" class="btn btn-sm" style="flex:1;" data-edit-id="${escapeHtml(o.id)}">Edit</button>` : ''}
                      ${(isPreparing || o.status === 'pending') && !st.billReq ? `<button type="button" class="btn btn-danger btn-sm" data-cancel-id="${escapeHtml(o.id)}" data-cancel-label="${escapeHtml(label)}">Cancel</button>` : ''}
@@ -439,34 +444,46 @@
     if (st.confirmedCount > 0) {
       if (st.billReq) {
         billBtnHtml = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-top:0.65rem;padding:0.6rem 0.75rem;border-radius:10px;background:var(--purple-bg);border:1px solid var(--purple-border);flex-wrap:wrap;">
-            <div>
-              <div style="color:var(--purple);font-weight:800;font-size:0.84rem;">🧾 Bill Requested (${formatTime(st.billReq.requestedAt)})</div>
-              <div style="font-size:0.74rem;color:#5b21b6;">Locked — tap <strong>Revoke Bill</strong> to add a new KOT.</div>
+          <div style="margin-top:0.55rem;padding:0.6rem 0.72rem;border-radius:10px;background:var(--purple-bg);border:1px solid var(--purple-border);">
+            <div style="color:var(--purple);font-weight:800;font-size:0.84rem;">🧾 Bill Requested (${formatTime(st.billReq.requestedAt)}) — ${formatCurrency(st.total)}</div>
+            <div style="font-size:0.73rem;color:#5b21b6;margin-top:0.1rem;">New KOT locked. Revoke to edit, or clear once billed.</div>
+            <div style="display:flex;gap:0.45rem;margin-top:0.5rem;">
+              <button type="button" class="btn btn-danger btn-sm" id="revoke-bill-btn" style="flex:1;">↩ Revoke</button>
+              <button type="button" class="btn btn-success btn-sm" id="clear-bill-btn" style="flex:1.4;">✅ Billed &amp; Clear</button>
             </div>
-            <button class="btn btn-danger btn-sm" id="revoke-bill-btn">↩ Revoke Bill</button>
           </div>
         `;
       } else {
         billBtnHtml = `
-          <button class="btn btn-purple btn-block" id="request-bill-btn" style="margin-top:0.65rem;">
+          <button type="button" class="btn btn-purple btn-sm btn-block" id="request-bill-btn" style="margin-top:0.5rem;">
             🧾 Request Bill (${formatCurrency(st.total)})
           </button>
         `;
       }
     }
 
+    const miniPills = [
+      pendingCount ? `<span class="badge badge-pending">${pendingCount} Pend</span>` : '',
+      kitchenCount ? `<span class="badge badge-accepted">${kitchenCount} Kit</span>` : '',
+      servedCount ? `<span class="badge badge-served">${servedCount} Srv</span>` : ''
+    ].filter(Boolean).join(' ');
+
+    const isOpen = kotListExpanded || Boolean(st.billReq);
+
     els.tableKotCard.classList.remove('hidden');
     els.tableKotCard.innerHTML = `
-      <div class="running-bill-card ${st.billReq ? 'bill-requested' : ''}">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
-          <div>
-            <strong>${escapeHtml(displayTableLabel(currentTable, currentSeat))}</strong>
-            <span class="badge badge-neutral" style="margin-left:0.35rem;">${st.kotCount} KOT${st.kotCount > 1 ? 's' : ''}</span>
+      <div class="running-bill-card ${st.billReq ? 'bill-requested' : ''}" style="padding:0.65rem 0.78rem;margin-bottom:0.55rem;">
+        <button type="button" id="toggle-kot-list-btn" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;background:none;border:none;padding:0;cursor:pointer;color:inherit;text-align:left;">
+          <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;min-width:0;">
+            <strong style="font-size:0.88rem;">${st.kotCount} KOT${st.kotCount > 1 ? 's' : ''}</strong>
+            ${miniPills}
           </div>
-          <div style="font-size:1.1rem;font-weight:900;">${formatCurrency(st.total)}</div>
-        </div>
-        ${roundsHtml}
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
+            <strong style="font-size:0.98rem;">${formatCurrency(st.total)}</strong>
+            <span class="muted" style="font-size:0.78rem;font-weight:800;">${isOpen ? 'Hide ▴' : 'View ▾'}</span>
+          </div>
+        </button>
+        ${isOpen ? `<div style="margin-top:0.5rem;">${roundsHtml}</div>` : ''}
         ${billBtnHtml}
       </div>
     `;
@@ -677,6 +694,7 @@
     currentTable = table;
     currentSeat = normSeat(seat);
     view = 'order';
+    kotListExpanded = false;
     editingOrderId = null;
     cart.clear();
     els.orderNote.value = '';
@@ -966,6 +984,12 @@
   });
 
   els.tableKotCard.addEventListener('click', async (e) => {
+    if (e.target.closest('#toggle-kot-list-btn')) {
+      kotListExpanded = !kotListExpanded;
+      renderTableKotCard();
+      return;
+    }
+
     const editBtn = e.target.closest('button[data-edit-id]');
     if (editBtn) return startEditingOrder(editBtn.dataset.editId);
 
@@ -1028,6 +1052,23 @@
         await loadOrdersAndBills();
       } catch (err) {
         toast(err.message, 'error');
+      }
+      return;
+    }
+
+    if (e.target.closest('#clear-bill-btn')) {
+      const label = displayTableLabel(currentTable, currentSeat);
+      if (!confirm(`Confirm ${label} is billed and clear it for the next guests?`)) return;
+      try {
+        await api(`/api/tables/${currentTable}/bill-clear`, {
+          method: 'POST',
+          body: JSON.stringify({ seat: currentSeat })
+        });
+        toast(`${label} billed & cleared!`, 'success', 3500);
+        await loadOrdersAndBills();
+        backToTables();
+      } catch (err) {
+        toast(err.message, 'error', 4000);
       }
     }
   });
