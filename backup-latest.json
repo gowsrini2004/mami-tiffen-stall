@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2027-01-01T16:16:39.790Z",
+  "backedUpAt": "2027-01-01T16:46:40.170Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 52,
-    "nextKotNumber": 52,
+    "nextOrderNumber": 54,
+    "nextKotNumber": 54,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -2804,7 +2804,7 @@
       "table": 7,
       "seat": "",
       "seatKey": "7",
-      "status": "served",
+      "status": "billed",
       "kotNumber": "KOT-043",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -2841,10 +2841,10 @@
       "note": "",
       "editCount": 1,
       "createdAt": "2027-01-01T15:39:18.738Z",
-      "updatedAt": "2027-01-01T15:50:21.754Z",
+      "updatedAt": "2027-01-01T16:16:46.682Z",
       "acceptedAt": "2027-01-01T15:39:18.738Z",
       "servedAt": "2027-01-01T15:50:21.754Z",
-      "billedAt": null,
+      "billedAt": "2027-01-01T16:16:46.682Z",
       "editedBy": "waiter"
     },
     {
@@ -2883,7 +2883,7 @@
       "table": 7,
       "seat": "",
       "seatKey": "7",
-      "status": "served",
+      "status": "billed",
       "kotNumber": "KOT-045",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -2911,10 +2911,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T15:47:00.613Z",
-      "updatedAt": "2027-01-01T16:01:19.074Z",
+      "updatedAt": "2027-01-01T16:16:46.682Z",
       "acceptedAt": "2027-01-01T15:47:00.613Z",
       "servedAt": "2027-01-01T16:01:19.074Z",
-      "billedAt": null
+      "billedAt": "2027-01-01T16:16:46.682Z"
     },
     {
       "id": "ord-fc3b643965",
@@ -2979,7 +2979,7 @@
       "table": 6,
       "seat": "",
       "seatKey": "6",
-      "status": "served",
+      "status": "billed",
       "kotNumber": "KOT-047",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -3016,10 +3016,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T15:56:58.124Z",
-      "updatedAt": "2027-01-01T16:13:50.169Z",
+      "updatedAt": "2027-01-01T16:20:17.176Z",
       "acceptedAt": "2027-01-01T15:56:58.124Z",
       "servedAt": "2027-01-01T16:13:50.169Z",
-      "billedAt": null
+      "billedAt": "2027-01-01T16:20:17.176Z"
     },
     {
       "id": "ord-098837cd2f",
@@ -3027,7 +3027,7 @@
       "table": 7,
       "seat": "",
       "seatKey": "7",
-      "status": "served",
+      "status": "billed",
       "kotNumber": "KOT-048",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -3046,10 +3046,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T16:02:00.104Z",
-      "updatedAt": "2027-01-01T16:14:00.243Z",
+      "updatedAt": "2027-01-01T16:16:46.682Z",
       "acceptedAt": "2027-01-01T16:02:00.104Z",
       "servedAt": "2027-01-01T16:14:00.243Z",
-      "billedAt": null
+      "billedAt": "2027-01-01T16:16:46.682Z"
     },
     {
       "id": "ord-fe30b7e2dc",
@@ -3105,7 +3105,7 @@
       "table": 1,
       "seat": "",
       "seatKey": "1",
-      "status": "accepted",
+      "status": "served",
       "kotNumber": "KOT-050",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -3142,9 +3142,9 @@
       "note": "",
       "editCount": 1,
       "createdAt": "2027-01-01T16:12:18.381Z",
-      "updatedAt": "2027-01-01T16:13:17.788Z",
+      "updatedAt": "2027-01-01T16:37:00.745Z",
       "acceptedAt": "2027-01-01T16:12:18.381Z",
-      "servedAt": null,
+      "servedAt": "2027-01-01T16:37:00.745Z",
       "billedAt": null,
       "editedBy": "waiter"
     },
@@ -3154,7 +3154,7 @@
       "table": 1,
       "seat": "",
       "seatKey": "1",
-      "status": "accepted",
+      "status": "served",
       "kotNumber": "KOT-051",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -3173,20 +3173,80 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T16:13:31.255Z",
-      "updatedAt": "2027-01-01T16:13:31.255Z",
+      "updatedAt": "2027-01-01T16:37:00.778Z",
       "acceptedAt": "2027-01-01T16:13:31.255Z",
-      "servedAt": null,
+      "servedAt": "2027-01-01T16:37:00.778Z",
+      "billedAt": null
+    },
+    {
+      "id": "ord-1f44ac7687",
+      "orderCode": "ORD-052",
+      "table": 1,
+      "seat": "",
+      "seatKey": "1",
+      "status": "served",
+      "kotNumber": "KOT-052",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-12991ecf",
+          "category": "South Indian",
+          "name": "Chapathi (2 Pcs)",
+          "nameTa": "சப்பாத்தி (2 பீஸ்)",
+          "price": 75,
+          "qty": 1,
+          "lineTotal": 75
+        }
+      ],
+      "total": 75,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T16:23:08.636Z",
+      "updatedAt": "2027-01-01T16:37:00.776Z",
+      "acceptedAt": "2027-01-01T16:23:08.636Z",
+      "servedAt": "2027-01-01T16:37:00.776Z",
+      "billedAt": null
+    },
+    {
+      "id": "ord-b16f65518f",
+      "orderCode": "ORD-053",
+      "table": 1,
+      "seat": "",
+      "seatKey": "1",
+      "status": "served",
+      "kotNumber": "KOT-053",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-7dd7833f",
+          "category": "Milk Items",
+          "name": "Filter Coffee",
+          "nameTa": "ஃபில்டர் காபி",
+          "price": 40,
+          "qty": 2,
+          "lineTotal": 80
+        },
+        {
+          "itemId": "m-8830c725",
+          "category": "Milk Items",
+          "name": "Milk",
+          "nameTa": "பால்",
+          "price": 45,
+          "qty": 1,
+          "lineTotal": 45
+        }
+      ],
+      "total": 125,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T16:33:43.129Z",
+      "updatedAt": "2027-01-01T16:37:00.779Z",
+      "acceptedAt": "2027-01-01T16:33:43.129Z",
+      "servedAt": "2027-01-01T16:37:00.779Z",
       "billedAt": null
     }
   ],
-  "billRequests": {
-    "7": {
-      "table": 7,
-      "seat": "",
-      "seatKey": "7",
-      "total": 570,
-      "orderCount": 3,
-      "requestedAt": "2027-01-01T16:14:05.551Z"
-    }
-  }
+  "billRequests": {}
 }
