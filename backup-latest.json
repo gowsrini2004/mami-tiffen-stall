@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2027-01-01T15:16:39.946Z",
+  "backedUpAt": "2027-01-01T15:46:39.990Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 39,
-    "nextKotNumber": 39,
+    "nextOrderNumber": 45,
+    "nextKotNumber": 45,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -966,6 +966,14 @@
       "price": 180,
       "nameTa": "ஃப்ரைட் மஷ்ரூம்",
       "category": "Starters",
+      "available": true
+    },
+    {
+      "id": "m-61994b49",
+      "category": "Extra",
+      "name": "Water Bottel",
+      "nameTa": "Water Bottel",
+      "price": 20,
       "available": true
     }
   ],
@@ -2295,7 +2303,7 @@
       "table": 3,
       "seat": "",
       "seatKey": "3",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-032",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -2350,10 +2358,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T14:38:32.328Z",
-      "updatedAt": "2027-01-01T14:38:32.328Z",
+      "updatedAt": "2027-01-01T15:20:45.534Z",
       "acceptedAt": "2027-01-01T14:38:32.328Z",
       "servedAt": null,
-      "billedAt": null
+      "billedAt": "2027-01-01T15:20:45.534Z"
     },
     {
       "id": "ord-41647f31a5",
@@ -2391,7 +2399,7 @@
       "table": 4,
       "seat": "",
       "seatKey": "4",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-034",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -2428,10 +2436,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T14:54:48.843Z",
-      "updatedAt": "2027-01-01T14:54:48.843Z",
+      "updatedAt": "2027-01-01T15:29:16.437Z",
       "acceptedAt": "2027-01-01T14:54:48.843Z",
       "servedAt": null,
-      "billedAt": null
+      "billedAt": "2027-01-01T15:29:16.437Z"
     },
     {
       "id": "ord-ee2cdd35ab",
@@ -2535,7 +2543,7 @@
       "table": 6,
       "seat": "",
       "seatKey": "6",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-037",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -2563,10 +2571,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T15:08:09.431Z",
-      "updatedAt": "2027-01-01T15:08:09.431Z",
+      "updatedAt": "2027-01-01T15:44:35.927Z",
       "acceptedAt": "2027-01-01T15:08:09.431Z",
       "servedAt": null,
-      "billedAt": null
+      "billedAt": "2027-01-01T15:44:35.927Z"
     },
     {
       "id": "ord-5d8610740a",
@@ -2574,7 +2582,7 @@
       "table": 3,
       "seat": "",
       "seatKey": "3",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-038",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -2593,8 +2601,279 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-01T15:14:55.642Z",
-      "updatedAt": "2027-01-01T15:14:55.642Z",
+      "updatedAt": "2027-01-01T15:20:45.534Z",
       "acceptedAt": "2027-01-01T15:14:55.642Z",
+      "servedAt": null,
+      "billedAt": "2027-01-01T15:20:45.534Z"
+    },
+    {
+      "id": "ord-bda2cbf21c",
+      "orderCode": "ORD-039",
+      "table": 4,
+      "seat": "",
+      "seatKey": "4",
+      "status": "accepted",
+      "kotNumber": "KOT-039",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-40aacc46",
+          "category": "Dosa Varieties",
+          "name": "Adai Avial",
+          "nameTa": "அடை அவியல்",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-05628908",
+          "category": "Noodles",
+          "name": "Schezwan Mixed Noodles",
+          "nameTa": "ஷெஸ்வான் மிக்ஸ்ட் நூடுல்ஸ்",
+          "price": 210,
+          "qty": 1,
+          "lineTotal": 210
+        },
+        {
+          "itemId": "m-9b689930",
+          "category": "Rice Bowl",
+          "name": "Paneer Fried Rice",
+          "nameTa": "பனீர் ஃப்ரைட் ரைஸ்",
+          "price": 190,
+          "qty": 1,
+          "lineTotal": 190
+        },
+        {
+          "itemId": "m-9fda5524",
+          "category": "Dosa Varieties",
+          "name": "Masala Dosa",
+          "nameTa": "மசாலா தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        }
+      ],
+      "total": 590,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T15:30:42.293Z",
+      "updatedAt": "2027-01-01T15:30:42.293Z",
+      "acceptedAt": "2027-01-01T15:30:42.293Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-65f745456f",
+      "orderCode": "ORD-040",
+      "table": 5,
+      "seat": "",
+      "seatKey": "5",
+      "status": "accepted",
+      "kotNumber": "KOT-040",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-b034a58b",
+          "category": "Dosa Varieties",
+          "name": "Onion Rava",
+          "nameTa": "ஆனியன் ரவா",
+          "price": 100,
+          "qty": 2,
+          "lineTotal": 200
+        },
+        {
+          "itemId": "m-2ce4ee37",
+          "category": "Dosa Varieties",
+          "name": "Ghee Dosa",
+          "nameTa": "நெய் தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-47cfc2cf",
+          "category": "Rice Bowl",
+          "name": "Schezwan Gobi Fried Rice",
+          "nameTa": "ஷெஸ்வான் கோபி ஃப்ரைட் ரைஸ்",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        },
+        {
+          "itemId": "m-86381ffd",
+          "category": "Starters",
+          "name": "Paneer 65",
+          "nameTa": "பனீர் 65",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        }
+      ],
+      "total": 660,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T15:31:30.953Z",
+      "updatedAt": "2027-01-01T15:31:30.953Z",
+      "acceptedAt": "2027-01-01T15:31:30.953Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-4c38dfb9a1",
+      "orderCode": "ORD-041",
+      "table": 1,
+      "seat": "",
+      "seatKey": "1",
+      "status": "accepted",
+      "kotNumber": "KOT-041",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-205e2d06",
+          "category": "North Indian Soup",
+          "name": "Tomato Soup",
+          "nameTa": "டொமேட்டோ சூப்",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-fbf5a877",
+          "category": "Dosa Varieties",
+          "name": "Ghee Podi Dosa",
+          "nameTa": "நெய் பொடி தோசை",
+          "price": 120,
+          "qty": 1,
+          "lineTotal": 120
+        }
+      ],
+      "total": 220,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T15:31:56.319Z",
+      "updatedAt": "2027-01-01T15:31:56.319Z",
+      "acceptedAt": "2027-01-01T15:31:56.319Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-d63ea9685c",
+      "orderCode": "ORD-042",
+      "table": 3,
+      "seat": "",
+      "seatKey": "3",
+      "status": "accepted",
+      "kotNumber": "KOT-042",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-b2b3af14",
+          "category": "Dosa Varieties",
+          "name": "Podi Dosa",
+          "nameTa": "பொடி தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-9696ac53",
+          "category": "Naan & Roti",
+          "name": "Kalima Idly",
+          "nameTa": "காளிமா இட்லி",
+          "price": 160,
+          "qty": 1,
+          "lineTotal": 160
+        }
+      ],
+      "total": 260,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T15:36:33.448Z",
+      "updatedAt": "2027-01-01T15:36:33.448Z",
+      "acceptedAt": "2027-01-01T15:36:33.448Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-ec5dba9788",
+      "orderCode": "ORD-043",
+      "table": 7,
+      "seat": "",
+      "seatKey": "7",
+      "status": "accepted",
+      "kotNumber": "KOT-043",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-b91d0dcd",
+          "category": "Dosa Varieties",
+          "name": "Plain Dosa",
+          "nameTa": "பிளைன் தோசை",
+          "price": 80,
+          "qty": 2,
+          "lineTotal": 160
+        },
+        {
+          "itemId": "m-9fda5524",
+          "category": "Dosa Varieties",
+          "name": "Masala Dosa",
+          "nameTa": "மசாலா தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-a32142a6",
+          "category": "South Indian",
+          "name": "Arisi Upma",
+          "nameTa": "அரிசி உப்புமா",
+          "price": 70,
+          "qty": 1,
+          "lineTotal": 70
+        }
+      ],
+      "total": 330,
+      "note": "",
+      "editCount": 1,
+      "createdAt": "2027-01-01T15:39:18.738Z",
+      "updatedAt": "2027-01-01T15:46:21.768Z",
+      "acceptedAt": "2027-01-01T15:39:18.738Z",
+      "servedAt": null,
+      "billedAt": null,
+      "editedBy": "waiter"
+    },
+    {
+      "id": "ord-62e94c2f36",
+      "orderCode": "ORD-044",
+      "table": 2,
+      "seat": "",
+      "seatKey": "2",
+      "status": "accepted",
+      "kotNumber": "KOT-044",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-40aacc46",
+          "category": "Dosa Varieties",
+          "name": "Adai Avial",
+          "nameTa": "அடை அவியல்",
+          "price": 90,
+          "qty": 2,
+          "lineTotal": 180
+        }
+      ],
+      "total": 180,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T15:45:13.646Z",
+      "updatedAt": "2027-01-01T15:45:13.646Z",
+      "acceptedAt": "2027-01-01T15:45:13.646Z",
       "servedAt": null,
       "billedAt": null
     }
