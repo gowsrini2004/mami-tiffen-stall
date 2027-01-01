@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2027-01-01T14:16:39.904Z",
+  "backedUpAt": "2027-01-01T14:46:40.018Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 25,
-    "nextKotNumber": 25,
+    "nextOrderNumber": 33,
+    "nextKotNumber": 33,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -1932,6 +1932,428 @@
       "servedAt": null,
       "billedAt": null,
       "editedBy": "waiter"
+    },
+    {
+      "id": "ord-47ce767a1d",
+      "orderCode": "ORD-025",
+      "table": 2,
+      "seat": "",
+      "seatKey": "2",
+      "status": "cancelled",
+      "kotNumber": "KOT-025",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-fdcc717c",
+          "category": "Chinese Dishes",
+          "name": "Crispy Baby Corn",
+          "nameTa": "கிரிஸ்பி பேபி கார்ன்",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        },
+        {
+          "itemId": "m-6fad1a57",
+          "category": "Chinese Dishes",
+          "name": "Mushroom Manchurian Dry",
+          "nameTa": "மஷ்ரூம் மஞ்சூரியன் ட்ரை",
+          "price": 190,
+          "qty": 1,
+          "lineTotal": 190
+        },
+        {
+          "itemId": "m-36b63381",
+          "category": "Chinese Dishes",
+          "name": "Gobi Manchurian Dry",
+          "nameTa": "கோபி மஞ்சூரியன் ட்ரை",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        }
+      ],
+      "total": 550,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:22:01.090Z",
+      "updatedAt": "2027-01-01T14:22:20.962Z",
+      "acceptedAt": "2027-01-01T14:22:01.090Z",
+      "servedAt": null,
+      "billedAt": null,
+      "cancelledBy": "waiter"
+    },
+    {
+      "id": "ord-7bace8aaa5",
+      "orderCode": "ORD-026",
+      "table": 2,
+      "seat": "",
+      "seatKey": "2",
+      "status": "cancelled",
+      "kotNumber": "KOT-026",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-36b63381",
+          "category": "Chinese Dishes",
+          "name": "Gobi Manchurian Dry",
+          "nameTa": "கோபி மஞ்சூரியன் ட்ரை",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        },
+        {
+          "itemId": "m-6fad1a57",
+          "category": "Chinese Dishes",
+          "name": "Mushroom Manchurian Dry",
+          "nameTa": "மஷ்ரூம் மஞ்சூரியன் ட்ரை",
+          "price": 190,
+          "qty": 1,
+          "lineTotal": 190
+        },
+        {
+          "itemId": "m-fdcc717c",
+          "category": "Chinese Dishes",
+          "name": "Crispy Baby Corn",
+          "nameTa": "கிரிஸ்பி பேபி கார்ன்",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        }
+      ],
+      "total": 550,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:22:38.912Z",
+      "updatedAt": "2027-01-01T14:22:46.655Z",
+      "acceptedAt": "2027-01-01T14:22:38.912Z",
+      "servedAt": null,
+      "billedAt": null,
+      "cancelledBy": "waiter"
+    },
+    {
+      "id": "ord-95a992db86",
+      "orderCode": "ORD-027",
+      "table": 2,
+      "seat": "",
+      "seatKey": "2",
+      "status": "accepted",
+      "kotNumber": "KOT-027",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-fdcc717c",
+          "category": "Chinese Dishes",
+          "name": "Crispy Baby Corn",
+          "nameTa": "கிரிஸ்பி பேபி கார்ன்",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        },
+        {
+          "itemId": "m-36b63381",
+          "category": "Chinese Dishes",
+          "name": "Gobi Manchurian Dry",
+          "nameTa": "கோபி மஞ்சூரியன் ட்ரை",
+          "price": 180,
+          "qty": 1,
+          "lineTotal": 180
+        },
+        {
+          "itemId": "m-6fad1a57",
+          "category": "Chinese Dishes",
+          "name": "Mushroom Manchurian Dry",
+          "nameTa": "மஷ்ரூம் மஞ்சூரியன் ட்ரை",
+          "price": 190,
+          "qty": 1,
+          "lineTotal": 190
+        }
+      ],
+      "total": 550,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:23:01.136Z",
+      "updatedAt": "2027-01-01T14:23:01.136Z",
+      "acceptedAt": "2027-01-01T14:23:01.136Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-324a050afc",
+      "orderCode": "ORD-028",
+      "table": 2,
+      "seat": "",
+      "seatKey": "2",
+      "status": "accepted",
+      "kotNumber": "KOT-028",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-b034a58b",
+          "category": "Dosa Varieties",
+          "name": "Onion Rava",
+          "nameTa": "ஆனியன் ரவா",
+          "price": 100,
+          "qty": 3,
+          "lineTotal": 300
+        },
+        {
+          "itemId": "m-206327fd",
+          "category": "Dosa Varieties",
+          "name": "Rava Dosa",
+          "nameTa": "ரவா தோசை",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-d84f9ea2",
+          "category": "South Indian",
+          "name": "Idly",
+          "nameTa": "இட்லி",
+          "price": 45,
+          "qty": 3,
+          "lineTotal": 135
+        },
+        {
+          "itemId": "m-a06e792d",
+          "category": "Side Dish",
+          "name": "Vada Curry",
+          "nameTa": "வடைக் கறி",
+          "price": 60,
+          "qty": 1,
+          "lineTotal": 60
+        },
+        {
+          "itemId": "m-815717d5",
+          "category": "Rice Bowl",
+          "name": "Mushroom Fried Rice",
+          "nameTa": "மஷ்ரூம் ஃப்ரைட் ரைஸ்",
+          "price": 190,
+          "qty": 1,
+          "lineTotal": 190
+        },
+        {
+          "itemId": "m-9fda5524",
+          "category": "Dosa Varieties",
+          "name": "Masala Dosa",
+          "nameTa": "மசாலா தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        }
+      ],
+      "total": 875,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:24:37.385Z",
+      "updatedAt": "2027-01-01T14:24:37.385Z",
+      "acceptedAt": "2027-01-01T14:24:37.385Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-49d9b6dae8",
+      "orderCode": "ORD-029",
+      "table": 5,
+      "seat": "",
+      "seatKey": "5",
+      "status": "accepted",
+      "kotNumber": "KOT-029",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-d84f9ea2",
+          "category": "South Indian",
+          "name": "Idly",
+          "nameTa": "இட்லி",
+          "price": 45,
+          "qty": 2,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-205e2d06",
+          "category": "North Indian Soup",
+          "name": "Tomato Soup",
+          "nameTa": "டொமேட்டோ சூப்",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        }
+      ],
+      "total": 190,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:36:39.734Z",
+      "updatedAt": "2027-01-01T14:36:39.734Z",
+      "acceptedAt": "2027-01-01T14:36:39.734Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-c616819eb5",
+      "orderCode": "ORD-030",
+      "table": 8,
+      "seat": "",
+      "seatKey": "8",
+      "status": "accepted",
+      "kotNumber": "KOT-030",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-d84f9ea2",
+          "category": "South Indian",
+          "name": "Idly",
+          "nameTa": "இட்லி",
+          "price": 45,
+          "qty": 1,
+          "lineTotal": 45
+        },
+        {
+          "itemId": "m-b91d0dcd",
+          "category": "Dosa Varieties",
+          "name": "Plain Dosa",
+          "nameTa": "பிளைன் தோசை",
+          "price": 80,
+          "qty": 1,
+          "lineTotal": 80
+        }
+      ],
+      "total": 125,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:37:08.480Z",
+      "updatedAt": "2027-01-01T14:37:08.480Z",
+      "acceptedAt": "2027-01-01T14:37:08.480Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-0fd265aff5",
+      "orderCode": "ORD-031",
+      "table": 1,
+      "seat": "",
+      "seatKey": "1",
+      "status": "accepted",
+      "kotNumber": "KOT-031",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-2ce4ee37",
+          "category": "Dosa Varieties",
+          "name": "Ghee Dosa",
+          "nameTa": "நெய் தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-b2b3af14",
+          "category": "Dosa Varieties",
+          "name": "Podi Dosa",
+          "nameTa": "பொடி தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-d84f9ea2",
+          "category": "South Indian",
+          "name": "Idly",
+          "nameTa": "இட்லி",
+          "price": 45,
+          "qty": 2,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-4c3beed5",
+          "category": "South Indian",
+          "name": "Chola Poori",
+          "nameTa": "சோலா பூரி",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        }
+      ],
+      "total": 380,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:37:47.041Z",
+      "updatedAt": "2027-01-01T14:37:47.041Z",
+      "acceptedAt": "2027-01-01T14:37:47.041Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-740d524d7b",
+      "orderCode": "ORD-032",
+      "table": 3,
+      "seat": "",
+      "seatKey": "3",
+      "status": "accepted",
+      "kotNumber": "KOT-032",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-1e19b7e0",
+          "category": "North Indian Soup",
+          "name": "Mushroom Soup",
+          "nameTa": "மஷ்ரூம் சூப்",
+          "price": 100,
+          "qty": 2,
+          "lineTotal": 200
+        },
+        {
+          "itemId": "m-40aacc46",
+          "category": "Dosa Varieties",
+          "name": "Adai Avial",
+          "nameTa": "அடை அவியல்",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-4c3beed5",
+          "category": "South Indian",
+          "name": "Chola Poori",
+          "nameTa": "சோலா பூரி",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-450efc5a",
+          "category": "Noodles",
+          "name": "Mixed Noodles",
+          "nameTa": "மிக்ஸ்ட் நூடுல்ஸ்",
+          "price": 210,
+          "qty": 1,
+          "lineTotal": 210
+        },
+        {
+          "itemId": "m-5bbd0126",
+          "category": "Chinese Dishes",
+          "name": "Chilli Mushroom Dry",
+          "nameTa": "சில்லி மஷ்ரூம் ட்ரை",
+          "price": 200,
+          "qty": 1,
+          "lineTotal": 200
+        }
+      ],
+      "total": 790,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-01T14:38:32.328Z",
+      "updatedAt": "2027-01-01T14:38:32.328Z",
+      "acceptedAt": "2027-01-01T14:38:32.328Z",
+      "servedAt": null,
+      "billedAt": null
     }
   ],
   "billRequests": {}
