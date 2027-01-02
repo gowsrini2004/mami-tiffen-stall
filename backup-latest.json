@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2027-01-02T15:16:09.610Z",
+  "backedUpAt": "2027-01-02T15:46:09.619Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 20,
-    "nextKotNumber": 20,
+    "nextOrderNumber": 27,
+    "nextKotNumber": 27,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -1480,7 +1480,7 @@
       "table": 3,
       "seat": "",
       "seatKey": "3",
-      "status": "served",
+      "status": "billed",
       "kotNumber": "KOT-013",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1517,10 +1517,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-02T15:06:22.116Z",
-      "updatedAt": "2027-01-02T15:13:42.552Z",
+      "updatedAt": "2027-01-02T15:32:57.067Z",
       "acceptedAt": "2027-01-02T15:06:22.116Z",
       "servedAt": "2027-01-02T15:13:42.552Z",
-      "billedAt": null
+      "billedAt": "2027-01-02T15:32:57.067Z"
     },
     {
       "id": "ord-8e6a227387",
@@ -1577,7 +1577,7 @@
       "table": 8,
       "seat": "",
       "seatKey": "8",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-015",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1614,10 +1614,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-02T15:10:17.887Z",
-      "updatedAt": "2027-01-02T15:10:17.887Z",
+      "updatedAt": "2027-01-02T15:29:52.726Z",
       "acceptedAt": "2027-01-02T15:10:17.887Z",
-      "servedAt": null,
-      "billedAt": null
+      "servedAt": "2027-01-02T15:18:08.008Z",
+      "billedAt": "2027-01-02T15:29:52.726Z"
     },
     {
       "id": "ord-8e6b513852",
@@ -1625,7 +1625,7 @@
       "table": 2,
       "seat": "",
       "seatKey": "2",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-016",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1653,10 +1653,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-02T15:10:42.229Z",
-      "updatedAt": "2027-01-02T15:10:42.229Z",
+      "updatedAt": "2027-01-02T15:27:37.616Z",
       "acceptedAt": "2027-01-02T15:10:42.229Z",
-      "servedAt": null,
-      "billedAt": null
+      "servedAt": "2027-01-02T15:20:19.538Z",
+      "billedAt": "2027-01-02T15:27:37.616Z"
     },
     {
       "id": "ord-bd01f78efb",
@@ -1664,7 +1664,7 @@
       "table": 1,
       "seat": "",
       "seatKey": "1",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-017",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1692,10 +1692,10 @@
       "note": "",
       "editCount": 1,
       "createdAt": "2027-01-02T15:11:35.334Z",
-      "updatedAt": "2027-01-02T15:11:58.964Z",
+      "updatedAt": "2027-01-02T15:32:17.652Z",
       "acceptedAt": "2027-01-02T15:11:35.334Z",
-      "servedAt": null,
-      "billedAt": null,
+      "servedAt": "2027-01-02T15:18:54.811Z",
+      "billedAt": "2027-01-02T15:32:17.652Z",
       "editedBy": "waiter"
     },
     {
@@ -1704,7 +1704,7 @@
       "table": 5,
       "seat": "",
       "seatKey": "5",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-018",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1723,10 +1723,10 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-02T15:11:46.677Z",
-      "updatedAt": "2027-01-02T15:11:46.677Z",
+      "updatedAt": "2027-01-02T15:33:33.198Z",
       "acceptedAt": "2027-01-02T15:11:46.677Z",
-      "servedAt": null,
-      "billedAt": null
+      "servedAt": "2027-01-02T15:20:20.884Z",
+      "billedAt": "2027-01-02T15:33:33.198Z"
     },
     {
       "id": "ord-36f6a0cf98",
@@ -1734,7 +1734,7 @@
       "table": 1,
       "seat": "",
       "seatKey": "1",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-019",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1753,10 +1753,247 @@
       "note": "",
       "editCount": 0,
       "createdAt": "2027-01-02T15:12:09.717Z",
-      "updatedAt": "2027-01-02T15:12:09.717Z",
+      "updatedAt": "2027-01-02T15:32:17.652Z",
       "acceptedAt": "2027-01-02T15:12:09.717Z",
+      "servedAt": "2027-01-02T15:18:56.510Z",
+      "billedAt": "2027-01-02T15:32:17.652Z"
+    },
+    {
+      "id": "ord-f064ed3d1d",
+      "orderCode": "ORD-020",
+      "table": 3,
+      "seat": "",
+      "seatKey": "3",
+      "status": "billed",
+      "kotNumber": "KOT-020",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-7dd7833f",
+          "category": "Milk Items",
+          "name": "Filter Coffee",
+          "nameTa": "ஃபில்டர் காபி",
+          "price": 40,
+          "qty": 1,
+          "lineTotal": 40
+        },
+        {
+          "itemId": "m-8830c725",
+          "category": "Milk Items",
+          "name": "Milk",
+          "nameTa": "பால்",
+          "price": 45,
+          "qty": 1,
+          "lineTotal": 45
+        }
+      ],
+      "total": 85,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T15:20:47.691Z",
+      "updatedAt": "2027-01-02T15:32:57.067Z",
+      "acceptedAt": "2027-01-02T15:20:47.691Z",
+      "servedAt": "2027-01-02T15:23:10.475Z",
+      "billedAt": "2027-01-02T15:32:57.067Z"
+    },
+    {
+      "id": "ord-b2471d82c8",
+      "orderCode": "ORD-021",
+      "table": 3,
+      "seat": "",
+      "seatKey": "3",
+      "status": "billed",
+      "kotNumber": "KOT-021",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-a32142a6",
+          "category": "South Indian",
+          "name": "Arisi Upma",
+          "nameTa": "அரிசி உப்புமா",
+          "price": 70,
+          "qty": 1,
+          "lineTotal": 70
+        },
+        {
+          "itemId": "m-624368cf",
+          "category": "Dosa Varieties",
+          "name": "Onion Podi Uthappam",
+          "nameTa": "ஆனியன் பொடி ஊத்தப்பம்",
+          "price": 110,
+          "qty": 1,
+          "lineTotal": 110
+        }
+      ],
+      "total": 180,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T15:21:40.801Z",
+      "updatedAt": "2027-01-02T15:32:57.067Z",
+      "acceptedAt": "2027-01-02T15:21:40.801Z",
+      "servedAt": "2027-01-02T15:25:01.889Z",
+      "billedAt": "2027-01-02T15:32:57.067Z"
+    },
+    {
+      "id": "ord-9a01cff58c",
+      "orderCode": "ORD-022",
+      "table": 6,
+      "seat": "",
+      "seatKey": "6",
+      "status": "billed",
+      "kotNumber": "KOT-022",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-b91d0dcd",
+          "category": "Dosa Varieties",
+          "name": "Plain Dosa",
+          "nameTa": "பிளைன் தோசை",
+          "price": 80,
+          "qty": 1,
+          "lineTotal": 80
+        },
+        {
+          "itemId": "m-061a9635",
+          "category": "South Indian",
+          "name": "Parota (2 Pcs)",
+          "nameTa": "பரோட்டா (2 பீஸ்)",
+          "price": 80,
+          "qty": 1,
+          "lineTotal": 80
+        }
+      ],
+      "total": 160,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T15:24:10.720Z",
+      "updatedAt": "2027-01-02T15:38:14.924Z",
+      "acceptedAt": "2027-01-02T15:24:10.720Z",
+      "servedAt": "2027-01-02T15:30:28.607Z",
+      "billedAt": "2027-01-02T15:38:14.924Z"
+    },
+    {
+      "id": "ord-cf46eccb69",
+      "orderCode": "ORD-023",
+      "table": 8,
+      "seat": "",
+      "seatKey": "8",
+      "status": "billed",
+      "kotNumber": "KOT-023",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-7dd7833f",
+          "category": "Milk Items",
+          "name": "Filter Coffee",
+          "nameTa": "ஃபில்டர் காபி",
+          "price": 40,
+          "qty": 1,
+          "lineTotal": 40
+        }
+      ],
+      "total": 40,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T15:24:28.345Z",
+      "updatedAt": "2027-01-02T15:29:52.726Z",
+      "acceptedAt": "2027-01-02T15:24:28.345Z",
       "servedAt": null,
-      "billedAt": null
+      "billedAt": "2027-01-02T15:29:52.726Z"
+    },
+    {
+      "id": "ord-48200f43ef",
+      "orderCode": "ORD-024",
+      "table": 3,
+      "seat": "",
+      "seatKey": "3",
+      "status": "billed",
+      "kotNumber": "KOT-024",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-7dd7833f",
+          "category": "Milk Items",
+          "name": "Filter Coffee",
+          "nameTa": "ஃபில்டர் காபி",
+          "price": 40,
+          "qty": 2,
+          "lineTotal": 80
+        }
+      ],
+      "total": 80,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T15:25:53.939Z",
+      "updatedAt": "2027-01-02T15:32:57.067Z",
+      "acceptedAt": "2027-01-02T15:25:53.939Z",
+      "servedAt": "2027-01-02T15:30:30.224Z",
+      "billedAt": "2027-01-02T15:32:57.067Z"
+    },
+    {
+      "id": "ord-1e82f8b96c",
+      "orderCode": "ORD-025",
+      "table": 5,
+      "seat": "",
+      "seatKey": "5",
+      "status": "billed",
+      "kotNumber": "KOT-025",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-5924c235",
+          "category": "extra",
+          "name": "Pongal",
+          "nameTa": "Pongal",
+          "price": 70,
+          "qty": 1,
+          "lineTotal": 70
+        }
+      ],
+      "total": 70,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T15:28:29.128Z",
+      "updatedAt": "2027-01-02T15:33:33.198Z",
+      "acceptedAt": "2027-01-02T15:28:29.128Z",
+      "servedAt": "2027-01-02T15:30:31.799Z",
+      "billedAt": "2027-01-02T15:33:33.198Z"
+    },
+    {
+      "id": "ord-70fb0a3858",
+      "orderCode": "ORD-026",
+      "table": 6,
+      "seat": "",
+      "seatKey": "6",
+      "status": "billed",
+      "kotNumber": "KOT-026",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-7dd7833f",
+          "category": "Milk Items",
+          "name": "Filter Coffee",
+          "nameTa": "ஃபில்டர் காபி",
+          "price": 40,
+          "qty": 1,
+          "lineTotal": 40
+        }
+      ],
+      "total": 40,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T15:35:56.689Z",
+      "updatedAt": "2027-01-02T15:38:14.924Z",
+      "acceptedAt": "2027-01-02T15:35:56.689Z",
+      "servedAt": "2027-01-02T15:37:59.798Z",
+      "billedAt": "2027-01-02T15:38:14.924Z"
     }
   ],
   "billRequests": {}
