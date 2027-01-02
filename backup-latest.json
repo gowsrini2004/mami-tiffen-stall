@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2027-01-02T13:16:09.839Z",
+  "backedUpAt": "2027-01-02T13:46:09.869Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 1,
-    "nextKotNumber": 1,
+    "nextOrderNumber": 3,
+    "nextKotNumber": 3,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -977,6 +977,95 @@
       "available": true
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "ord-ddb80a5208",
+      "orderCode": "ORD-001",
+      "table": 2,
+      "seat": "",
+      "seatKey": "2",
+      "status": "accepted",
+      "kotNumber": "KOT-001",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-e92996c6",
+          "category": "Snacks",
+          "name": "Bonda (2 Pcs)",
+          "nameTa": "போண்டா (2 பீஸ்)",
+          "price": 45,
+          "qty": 2,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-7bfc04e7",
+          "category": "Snacks",
+          "name": "Bajji (2 Pcs)",
+          "nameTa": "பஜ்ஜி (2 பீஸ்)",
+          "price": 40,
+          "qty": 1,
+          "lineTotal": 40
+        }
+      ],
+      "total": 130,
+      "note": "Pongal",
+      "editCount": 3,
+      "createdAt": "2027-01-02T13:31:01.290Z",
+      "updatedAt": "2027-01-02T13:37:49.075Z",
+      "acceptedAt": "2027-01-02T13:31:01.290Z",
+      "servedAt": null,
+      "billedAt": null,
+      "editedBy": "waiter"
+    },
+    {
+      "id": "ord-0388b75540",
+      "orderCode": "ORD-002",
+      "table": 1,
+      "seat": "",
+      "seatKey": "1",
+      "status": "accepted",
+      "kotNumber": "KOT-002",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-b034a58b",
+          "category": "Dosa Varieties",
+          "name": "Onion Rava",
+          "nameTa": "ஆனியன் ரவா",
+          "price": 100,
+          "qty": 3,
+          "lineTotal": 300
+        },
+        {
+          "itemId": "m-2ce4ee37",
+          "category": "Dosa Varieties",
+          "name": "Ghee Dosa",
+          "nameTa": "நெய் தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-4c3beed5",
+          "category": "South Indian",
+          "name": "Chola Poori",
+          "nameTa": "சோலா பூரி",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        }
+      ],
+      "total": 490,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T13:33:02.944Z",
+      "updatedAt": "2027-01-02T13:33:02.944Z",
+      "acceptedAt": "2027-01-02T13:33:02.944Z",
+      "servedAt": null,
+      "billedAt": null
+    }
+  ],
   "billRequests": {}
 }
