@@ -1,11 +1,11 @@
 {
-  "backedUpAt": "2027-01-02T14:16:09.856Z",
+  "backedUpAt": "2027-01-02T14:46:09.813Z",
   "version": 1,
   "settings": {
     "restaurantName": "Mami Tiffen Stall",
     "tableCount": 8,
-    "nextOrderNumber": 3,
-    "nextKotNumber": 3,
+    "nextOrderNumber": 7,
+    "nextKotNumber": 7,
     "categoryOrder": [
       "South Indian",
       "Dosa Varieties",
@@ -984,7 +984,7 @@
       "table": 2,
       "seat": "",
       "seatKey": "2",
-      "status": "accepted",
+      "status": "billed",
       "kotNumber": "KOT-001",
       "source": "waiter",
       "waiterName": "Waiter",
@@ -1012,10 +1012,10 @@
       "note": "Pongal",
       "editCount": 3,
       "createdAt": "2027-01-02T13:31:01.290Z",
-      "updatedAt": "2027-01-02T13:37:49.075Z",
+      "updatedAt": "2027-01-02T14:34:59.461Z",
       "acceptedAt": "2027-01-02T13:31:01.290Z",
       "servedAt": null,
-      "billedAt": null,
+      "billedAt": "2027-01-02T14:34:59.461Z",
       "editedBy": "waiter"
     },
     {
@@ -1063,6 +1063,207 @@
       "createdAt": "2027-01-02T13:33:02.944Z",
       "updatedAt": "2027-01-02T13:33:02.944Z",
       "acceptedAt": "2027-01-02T13:33:02.944Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-24b37615e9",
+      "orderCode": "ORD-003",
+      "table": 8,
+      "seat": "",
+      "seatKey": "8",
+      "status": "served",
+      "kotNumber": "KOT-003",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-b2b3af14",
+          "category": "Dosa Varieties",
+          "name": "Podi Dosa",
+          "nameTa": "பொடி தோசை",
+          "price": 100,
+          "qty": 2,
+          "lineTotal": 200
+        },
+        {
+          "itemId": "m-0c404363",
+          "category": "Dosa Varieties",
+          "name": "Mushroom Masala Dosa",
+          "nameTa": "மஷ்ரூம் மசாலா தோசை",
+          "price": 120,
+          "qty": 1,
+          "lineTotal": 120
+        },
+        {
+          "itemId": "m-ff49a1ec",
+          "category": "South Indian",
+          "name": "Ghee Mini Idly",
+          "nameTa": "நெய் மினி இட்லி",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        },
+        {
+          "itemId": "m-2ce4ee37",
+          "category": "Dosa Varieties",
+          "name": "Ghee Dosa",
+          "nameTa": "நெய் தோசை",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        },
+        {
+          "itemId": "m-9b689930",
+          "category": "Rice Bowl",
+          "name": "Paneer Fried Rice",
+          "nameTa": "பனீர் ஃப்ரைட் ரைஸ்",
+          "price": 190,
+          "qty": 1,
+          "lineTotal": 190
+        }
+      ],
+      "total": 700,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T14:31:07.281Z",
+      "updatedAt": "2027-01-02T14:44:15.691Z",
+      "acceptedAt": "2027-01-02T14:31:07.281Z",
+      "servedAt": "2027-01-02T14:44:15.691Z",
+      "billedAt": null
+    },
+    {
+      "id": "ord-452774ead3",
+      "orderCode": "ORD-004",
+      "table": 4,
+      "seat": "",
+      "seatKey": "4",
+      "status": "accepted",
+      "kotNumber": "KOT-004",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-e549267f",
+          "category": "Dosa Varieties",
+          "name": "Paneer Dosa",
+          "nameTa": "பனீர் தோசை",
+          "price": 120,
+          "qty": 1,
+          "lineTotal": 120
+        },
+        {
+          "itemId": "m-206327fd",
+          "category": "Dosa Varieties",
+          "name": "Rava Dosa",
+          "nameTa": "ரவா தோசை",
+          "price": 90,
+          "qty": 2,
+          "lineTotal": 180
+        },
+        {
+          "itemId": "m-b91d0dcd",
+          "category": "Dosa Varieties",
+          "name": "Plain Dosa",
+          "nameTa": "பிளைன் தோசை",
+          "price": 80,
+          "qty": 1,
+          "lineTotal": 80
+        }
+      ],
+      "total": 380,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T14:34:48.174Z",
+      "updatedAt": "2027-01-02T14:34:48.174Z",
+      "acceptedAt": "2027-01-02T14:34:48.174Z",
+      "servedAt": null,
+      "billedAt": null
+    },
+    {
+      "id": "ord-d97eac7f69",
+      "orderCode": "ORD-005",
+      "table": 4,
+      "seat": "",
+      "seatKey": "4",
+      "status": "served",
+      "kotNumber": "KOT-005",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-4c3beed5",
+          "category": "South Indian",
+          "name": "Chola Poori",
+          "nameTa": "சோலா பூரி",
+          "price": 90,
+          "qty": 1,
+          "lineTotal": 90
+        }
+      ],
+      "total": 90,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T14:35:23.786Z",
+      "updatedAt": "2027-01-02T14:44:57.163Z",
+      "acceptedAt": "2027-01-02T14:35:23.786Z",
+      "servedAt": "2027-01-02T14:44:57.163Z",
+      "billedAt": null
+    },
+    {
+      "id": "ord-ed68a6bc2b",
+      "orderCode": "ORD-006",
+      "table": 2,
+      "seat": "",
+      "seatKey": "2",
+      "status": "accepted",
+      "kotNumber": "KOT-006",
+      "source": "waiter",
+      "waiterName": "Waiter",
+      "items": [
+        {
+          "itemId": "m-ccc3ed33",
+          "category": "Dosa Varieties",
+          "name": "Ghee Masala Dosa",
+          "nameTa": "நெய் மசாலா தோசை",
+          "price": 120,
+          "qty": 1,
+          "lineTotal": 120
+        },
+        {
+          "itemId": "m-e549267f",
+          "category": "Dosa Varieties",
+          "name": "Paneer Dosa",
+          "nameTa": "பனீர் தோசை",
+          "price": 120,
+          "qty": 1,
+          "lineTotal": 120
+        },
+        {
+          "itemId": "m-0c404363",
+          "category": "Dosa Varieties",
+          "name": "Mushroom Masala Dosa",
+          "nameTa": "மஷ்ரூம் மசாலா தோசை",
+          "price": 120,
+          "qty": 1,
+          "lineTotal": 120
+        },
+        {
+          "itemId": "m-b034a58b",
+          "category": "Dosa Varieties",
+          "name": "Onion Rava",
+          "nameTa": "ஆனியன் ரவா",
+          "price": 100,
+          "qty": 1,
+          "lineTotal": 100
+        }
+      ],
+      "total": 460,
+      "note": "",
+      "editCount": 0,
+      "createdAt": "2027-01-02T14:35:59.986Z",
+      "updatedAt": "2027-01-02T14:35:59.986Z",
+      "acceptedAt": "2027-01-02T14:35:59.986Z",
       "servedAt": null,
       "billedAt": null
     }
