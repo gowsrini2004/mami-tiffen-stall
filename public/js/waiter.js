@@ -318,47 +318,87 @@
     `;
   }
 
-  function renderTablesGrid() {
-    let html = '';
-    for (let t = 1; t <= tableCount; t++) {
-      const splitSeats = getSeatsForTable(t);
-      const mainStats = getSeatStats(t, '');
+  function buildTableTileHtml(st) {
+    const kotLabel = st.kotCount === 0 ? 'Free' : `${st.kotCount} KOT${st.kotCount > 1 ? 's' : ''}`;
+    const statusText = st.billReq
+      ? '🧾 Bill'
+      : st.state === 'pending'
+      ? 'Pend'
+      : st.state === 'kitchen'
+      ? 'Kit'
+      : st.state === 'served'
+      ? 'Srv'
+      : '';
 
-      // Show main table tile if there are no split seats, OR if main table itself has active orders
-      const tilesToShow = [];
-      if (splitSeats.length === 0 || mainStats.kotCount > 0) {
-        tilesToShow.push(mainStats);
-      }
-      for (const s of splitSeats) {
-        tilesToShow.push(getSeatStats(t, s));
-      }
+    return `
+      <button type="button" class="waiter-table-tile state-${st.state}" data-open-table="${st.table}" data-open-seat="${escapeHtml(st.seat)}">
+        <div class="waiter-table-num">${escapeHtml(shortTableLabel(st.table, st.seat))}</div>
+        <div class="waiter-table-state" style="color:${st.billReq ? 'var(--purple)' : st.kotCount > 0 ? 'var(--text)' : 'var(--text-muted)'};">
+          ${escapeHtml(kotLabel)}${statusText && st.kotCount > 0 ? ` · ${escapeHtml(statusText)}` : ''}
+        </div>
+        <div class="waiter-table-total ${st.total === 0 ? 'muted' : ''}" style="${st.total === 0 ? 'font-weight:600;' : ''}">
+          ${st.total > 0 ? formatCurrency(st.total) : '—'}
+        </div>
+      </button>
+    `;
+  }
 
-      for (const st of tilesToShow) {
-        const kotLabel = st.kotCount === 0 ? 'Free' : `${st.kotCount} KOT${st.kotCount > 1 ? 's' : ''}`;
-        const statusText = st.billReq
-          ? '🧾 Bill Req'
-          : st.state === 'pending'
-          ? 'Pending'
-          : st.state === 'kitchen'
-          ? 'Preparing'
-          : st.state === 'served'
-          ? 'Served'
-          : '';
-
-        html += `
-          <button type="button" class="waiter-table-tile state-${st.state}" data-open-table="${st.table}" data-open-seat="${escapeHtml(st.seat)}">
-            <div class="waiter-table-num">${escapeHtml(shortTableLabel(st.table, st.seat))}</div>
-            <div class="waiter-table-state" style="color:${st.billReq ? 'var(--purple)' : st.kotCount > 0 ? 'var(--text)' : 'var(--text-muted)'};">
-              ${escapeHtml(kotLabel)}${statusText && st.kotCount > 0 ? ` · ${escapeHtml(statusText)}` : ''}
-            </div>
-            <div class="waiter-table-total ${st.total === 0 ? 'muted' : ''}" style="${st.total === 0 ? 'font-weight:600;' : ''}">
-              ${st.total > 0 ? formatCurrency(st.total) : '—'}
-            </div>
-          </button>
-        `;
-      }
+  function renderFloorSlot(t) {
+    const splitSeats = getSeatsForTable(t);
+    const mainStats = getSeatStats(t, '');
+    const tilesToShow = [];
+    if (splitSeats.length === 0 || mainStats.kotCount > 0) {
+      tilesToShow.push(mainStats);
     }
-    els.tablesGrid.innerHTML = html;
+    for (const s of splitSeats) {
+      tilesToShow.push(getSeatStats(t, s));
+    }
+    const isSplit = tilesToShow.length > 1;
+    return `<div class="floor-slot ${isSplit ? 'is-split' : ''}">${tilesToShow.map(buildTableTileHtml).join('')}</div>`;
+  }
+
+  function renderTablesGrid() {
+    // Exact AC HALL layout matching the stall floor plan:
+    // Row 1: T1 | T2 (wide) | T3
+    // Row 2: T4 | T5 (wide) | T6
+    // Row 3: Door/AC HALL | T7 (wide) | T8
+    const hallHtml = `
+      <div class="ac-hall-wrap" style="grid-column:1/-1;">
+        <div class="ac-hall-grid">
+          ${renderFloorSlot(1)}
+          ${renderFloorSlot(2)}
+          ${renderFloorSlot(3)}
+          ${renderFloorSlot(4)}
+          ${renderFloorSlot(5)}
+          ${renderFloorSlot(6)}
+          <div class="ac-hall-door-cell">
+            <div class="ac-hall-door-marker" aria-hidden="true"></div>
+            <div class="ac-hall-door-label">← Door</div>
+            <div class="ac-hall-name">AC HALL</div>
+          </div>
+          ${renderFloorSlot(7)}
+          ${renderFloorSlot(8)}
+        </div>
+      </div>
+    `;
+
+    // Render any extra tables beyond 8 cleanly below the AC HALL plan
+    let extrasHtml = '';
+    if (tableCount > 8) {
+      const extraSlots = [];
+      for (let t = 9; t <= tableCount; t++) {
+        extraSlots.push(renderFloorSlot(t));
+      }
+      extrasHtml = `
+        <div style="grid-column:1/-1;">
+          <div class="other-tables-title">Other Tables</div>
+          <div class="waiter-table-grid">${extraSlots.join('')}</div>
+        </div>
+      `;
+    }
+
+    els.tablesGrid.style.display = 'block';
+    els.tablesGrid.innerHTML = hallHtml + extrasHtml;
   }
 
   // --- Screen 2: Single Table / Seat View ---
@@ -443,11 +483,43 @@
     let billBtnHtml = '';
     if (st.confirmedCount > 0) {
       if (st.billReq) {
+        // Combine all confirmed (accepted + served) items across every KOT for this table/seat
+        const combinedMap = new Map();
+        for (const o of st.active) {
+          if (o.status !== 'accepted' && o.status !== 'served') continue;
+          for (const it of o.items) {
+            const prev = combinedMap.get(it.itemId) || { name: it.name, nameTa: it.nameTa, qty: 0, lineTotal: 0 };
+            prev.qty += it.qty;
+            prev.lineTotal += it.lineTotal;
+            combinedMap.set(it.itemId, prev);
+          }
+        }
+        const combinedList = [...combinedMap.values()];
+        const finalBillTotal = combinedList.reduce((sum, ci) => sum + ci.lineTotal, 0);
+        const combinedRowsHtml = combinedList
+          .map(
+            (ci) => `
+              <div style="display:flex;justify-content:space-between;gap:0.45rem;padding:0.16rem 0;border-bottom:1px dashed rgba(0,0,0,0.08);font-size:0.84rem;">
+                <span><strong>${ci.qty} ×</strong> ${escapeHtml(ci.name)} <span class="tamil muted" style="font-size:0.74rem;">${escapeHtml(ci.nameTa)}</span></span>
+                <span style="font-weight:700;white-space:nowrap;">${formatCurrency(ci.lineTotal)}</span>
+              </div>
+            `
+          )
+          .join('');
+
         billBtnHtml = `
-          <div style="margin-top:0.55rem;padding:0.6rem 0.72rem;border-radius:10px;background:var(--purple-bg);border:1px solid var(--purple-border);">
-            <div style="color:var(--purple);font-weight:800;font-size:0.84rem;">🧾 Bill Requested (${formatTime(st.billReq.requestedAt)}) — ${formatCurrency(st.total)}</div>
+          <div style="margin-top:0.55rem;padding:0.65rem 0.72rem;border-radius:10px;background:var(--purple-bg);border:1px solid var(--purple-border);">
+            <div style="color:var(--purple);font-weight:800;font-size:0.86rem;">🧾 Final Bill Requested (${formatTime(st.billReq.requestedAt)})</div>
             <div style="font-size:0.73rem;color:#5b21b6;margin-top:0.1rem;">New KOT locked. Revoke to edit, or clear once billed.</div>
-            <div style="display:flex;gap:0.45rem;margin-top:0.5rem;">
+            <div class="final-bill-box">
+              <div class="final-bill-title">Combined Bill (All KOTs)</div>
+              ${combinedRowsHtml}
+              <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.98rem;margin-top:0.38rem;padding-top:0.32rem;border-top:1px solid rgba(0,0,0,0.16);">
+                <span>Final Total</span>
+                <span>${formatCurrency(finalBillTotal)}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.45rem;margin-top:0.55rem;">
               <button type="button" class="btn btn-danger btn-sm" id="revoke-bill-btn" style="flex:1;">↩ Revoke</button>
               <button type="button" class="btn btn-success btn-sm" id="clear-bill-btn" style="flex:1.4;">✅ Billed &amp; Clear</button>
             </div>
@@ -468,7 +540,7 @@
       servedCount ? `<span class="badge badge-served">${servedCount} Srv</span>` : ''
     ].filter(Boolean).join(' ');
 
-    const isOpen = kotListExpanded || Boolean(st.billReq);
+    const isOpen = kotListExpanded;
 
     els.tableKotCard.classList.remove('hidden');
     els.tableKotCard.innerHTML = `

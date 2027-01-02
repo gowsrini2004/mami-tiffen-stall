@@ -1093,3 +1093,105 @@ html, body {
     padding: 1.1rem 0.35rem 0.75rem;
   }
 }
+
+/* AC HALL Floor Plan (Matches Stall Drawing) */
+.ac-hall-wrap {
+  position: relative;
+  background: #ffffff;
+  border: 3px solid #1f2937;
+  border-radius: 10px;
+  padding: 0.7rem 0.65rem 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ac-hall-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.42fr 1fr;
+  grid-template-rows: minmax(76px, auto) minmax(88px, auto) minmax(76px, auto);
+  gap: 0.55rem;
+}
+
+.ac-hall-door-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0.35rem 0.25rem 0.1rem 0.35rem;
+}
+
+.ac-hall-door-marker {
+  position: absolute;
+  left: -13px;
+  bottom: 0;
+  width: 8px;
+  height: 54px;
+  background: #ffffff;
+  border: 2.5px solid #1f2937;
+  border-radius: 2px;
+}
+
+.ac-hall-door-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #dc2626;
+  line-height: 1.1;
+}
+
+.ac-hall-name {
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #111827;
+  margin-top: 0.1rem;
+}
+
+.floor-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.floor-slot .waiter-table-tile {
+  flex: 1;
+  width: 100%;
+  min-height: 68px;
+  padding: 0.45rem 0.3rem;
+  border-radius: 8px;
+  justify-content: center;
+}
+
+.floor-slot.is-split .waiter-table-tile {
+  min-height: 44px;
+  padding: 0.32rem 0.25rem;
+}
+
+.floor-slot.is-split .waiter-table-num {
+  font-size: 0.92rem;
+}
+
+.other-tables-title {
+  margin: 0.9rem 0 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.final-bill-box {
+  background: #ffffff;
+  border: 1px solid var(--purple-border);
+  border-radius: 9px;
+  padding: 0.55rem 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.final-bill-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--purple);
+  margin-bottom: 0.25rem;
+}
